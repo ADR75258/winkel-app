@@ -261,7 +261,13 @@ a{color:var(--red)}
 .rmap{gap:8px;margin:2px 0 6px}.rmap label{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 .rmap select{flex:none;min-width:0;width:auto;min-height:30px;height:30px;padding:2px 28px 2px 12px;font-size:13px;font-weight:600;border-radius:99px}
 .rmap .hint{font-size:12px;margin:0}
-#v-lijst .bar{flex-wrap:wrap;gap:8px}#v-lijst .bar button{margin:0;min-height:34px;padding:6px 14px;font-size:13px}
+#v-lijst .bar{flex-wrap:wrap;gap:12px;margin-bottom:18px}#v-lijst .bar button{margin:4px 0 0}
+.rmap .rml{font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.mapbtn{margin:0;min-height:26px;padding:3px 12px;font-size:12px;font-weight:600;border-radius:99px;background:color-mix(in srgb,var(--fc) 22%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,var(--fc) 55%,transparent);box-shadow:none}
+.mapkeuze{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.mapkeuze button{margin:0;min-height:26px;padding:3px 10px;font-size:12px;font-weight:600;border-radius:99px;background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;display:inline-flex;align-items:center;gap:6px}
+.mapkeuze button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--fc,#8a8f88)}
+.mapkeuze button[aria-current]{background:color-mix(in srgb,var(--fc,#8a8f88) 25%,transparent);border-color:var(--fc,#8a8f88)}
 </style>
 </head>
 <body>
@@ -324,8 +330,8 @@ a{color:var(--red)}
     </div>
     <div class="bar">
       <h2 style="flex:1 1 100%;margin:0">Winkellijst <span id="count" class="hint"></span></h2>
-      <button type="button" class="ghost" id="wipe">Lijst wissen</button>
-      <button type="button" class="ghost" id="clear">Gekochte wissen</button>
+      <button type="button" id="wipe">Lijst wissen</button>
+      <button type="button" id="clear">Gekochte wissen</button>
     </div>
     <div id="list"></div>
     <div class="card" style="margin-top:22px">
@@ -632,7 +638,7 @@ function renderIngEdit(r){const L=r.ingredienten||[];
 function openRecept(id){
   const r=S.recepten.find(x=>x.id===id);if(!r)return;
   $("dlg-b").innerHTML=(r.foto?'<img class="photo" src="'+esc(fotoUrl(r.foto))+'" alt="'+esc(r.naam)+'">':"")+'<h2>'+esc(r.naam)+'</h2>'+
-    '<div class="rmap"><label for="e-cat">Map</label><select id="e-cat">'+catOpts(r.categorie)+(catNames().includes(r.categorie)?"":"<option selected value=\"\">"+NONE+"</option>")+'</select>'+(r.personen?'<span class="hint">'+esc(r.personen)+' personen</span>':"")+'</div><div class="msg" id="m-e"></div>'+
+    '<div class="rmap"><span class="rml">Map</span><button type="button" class="mapbtn" id="e-cat" aria-expanded="false" style="--fc:'+esc(r.categorie?catColor(r.categorie):"#8a8f88")+'">'+esc(r.categorie||NONE)+' ▾</button>'+(r.personen?'<span class="hint">'+esc(r.personen)+' personen</span>':"")+'</div><div class="mapkeuze" id="e-maps" hidden>'+cats().map(c=>'<button type="button" data-map="'+esc(c.naam)+'" style="--fc:'+esc(c.kleur)+'"'+(c.naam===r.categorie?' aria-current="true"':"")+'>'+esc(c.naam)+'</button>').join("")+'<button type="button" data-map=""'+(r.categorie?"":' aria-current="true"')+'>'+esc(NONE)+'</button></div><div class="msg" id="m-e"></div>'+
     '<div id="ing-edit"></div>'+
     '<div class="rlink" id="r-link"></div>'+
     (assets?'<label class="filebtn">'+(r.foto?"Andere foto kiezen":"Foto toevoegen (gsm of laptop)")+'<input id="e-foto" type="file" accept="image/*"></label>'+(r.foto?' <button type="button" class="ghost" id="e-nofoto">Foto weghalen</button>':""):"")+'<div class="msg" id="m-f"></div>'+
@@ -641,7 +647,10 @@ function openRecept(id){
       try{const id=await uploadFoto(f);await db.collection("recepten").doc(r.id).update({foto:id});msg("m-f","Foto bewaard.");setTimeout(()=>dlg.open&&openRecept(r.id),300)}catch(err){msg("m-f","Opladen lukte niet.",false)}};
     if(r.foto)$("e-nofoto").onclick=async()=>{await db.collection("recepten").doc(r.id).update({foto:""});setTimeout(()=>dlg.open&&openRecept(r.id),300)}}
   // Map wijzigen bewaart meteen.
-  $("e-cat").onchange=async()=>{const c=$("e-cat").value;try{await db.collection("recepten").doc(r.id).update({categorie:c});r.categorie=c;toast("Verplaatst naar "+(c||NONE)+".")}catch(err){msg("m-e","Verplaatsen lukte niet.",false)}};
+  $("e-cat").onclick=()=>{const m=$("e-maps");m.hidden=!m.hidden;$("e-cat").setAttribute("aria-expanded",!m.hidden)};
+  $("e-maps").onclick=async e=>{const b=e.target.closest("[data-map]");if(!b)return;const c=b.dataset.map;$("e-maps").hidden=true;if(c===(r.categorie||""))return;
+    try{await db.collection("recepten").doc(r.id).update({categorie:c});r.categorie=c;$("e-cat").textContent=(c||NONE)+" ▾";$("e-cat").style.setProperty("--fc",c?catColor(c):"#8a8f88");
+      $("e-maps").querySelectorAll("[data-map]").forEach(x=>x.toggleAttribute("aria-current",x.dataset.map===c));toast("Verplaatst naar "+(c||NONE)+".")}catch(err){msg("m-e","Verplaatsen lukte niet.",false)}};
   // Link onder het recept; met het potlood pas je hem aan. Nieuwe link zonder ingrediënten: Claude haalt ze op.
   const renderLink=()=>{const u=String(r.url||"");
     $("r-link").innerHTML=(u.startsWith("http")?'<a href="'+esc(u)+'" target="_blank" rel="noopener">Recept openen ↗</a>':'<span class="hint">Geen link</span>')+'<button type="button" class="ib" id="l-ed" aria-label="Link wijzigen"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8zM19.7 7.3a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.3 1.3 2.8 2.8z"/></svg></button>';
