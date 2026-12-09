@@ -268,6 +268,12 @@ a{color:var(--red)}
 .mapkeuze button{margin:0;min-height:26px;padding:3px 10px;font-size:12px;font-weight:600;border-radius:99px;background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;display:inline-flex;align-items:center;gap:6px}
 .mapkeuze button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--fc,#8a8f88)}
 .mapkeuze button[aria-current]{background:color-mix(in srgb,var(--fc,#8a8f88) 25%,transparent);border-color:var(--fc,#8a8f88)}
+.rwrap{position:relative}.rwrap .rcard{width:100%;padding-right:78px!important}
+.racts{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;gap:2px}
+.racts .ib,.rtitle .ib{width:34px;min-height:34px;background:transparent;color:var(--mut);border:0;box-shadow:none}
+.racts .ib.sure{background:var(--red);color:#fff}
+.rwrap:has(img) .racts{top:auto;bottom:10px;transform:none}
+.rtitle{display:flex;align-items:center;gap:4px;padding-right:44px}.rtitle h2{margin:0;padding-right:0!important}.rtitle input{flex:1;font-size:18px;font-weight:700;margin:0}
 </style>
 </head>
 <body>
@@ -555,7 +561,7 @@ function renderRecepten(){
   const kleur=openFolder===NONE?"#8a8f88":catColor(openFolder),rs=inCat(openFolder).sort((a,b)=>String(a.naam).localeCompare(b.naam));
   $("rlist").innerHTML='<div class="fbar" style="--fc:'+esc(kleur)+'"><button type="button" id="f-back" class="ib" aria-label="Terug naar mappen">‹</button><h2>'+esc(openFolder)+"</h2>"+
     (openFolder===NONE?"":'<button type="button" class="beheer ib" id="f-edit" aria-label="Map wijzigen" title="Map wijzigen">✎</button><button type="button" class="beheer ib" id="f-del" aria-label="Map verwijderen" title="Map verwijderen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg></button>')+"</div>"+
-    (rs.length?'<div class="rgrid">'+rs.map(r=>'<button type="button" class="rcard" style="--fc:'+esc(kleur)+'" data-rec="'+esc(r.id)+'">'+(r.foto?'<img src="'+esc(fotoUrl(r.foto))+'" alt="" loading="lazy">':"")+esc(r.naam)+'<small>'+(r.status==="verwerken"?"ingrediënten worden opgehaald":(r.ingredienten||[]).length+" ingrediënten")+(r.personen?" · "+esc(r.personen)+" pers.":"")+"</small></button>").join("")+"</div>"
+    (rs.length?'<div class="rgrid">'+rs.map(r=>'<div class="rwrap"><button type="button" class="rcard" style="--fc:'+esc(kleur)+'" data-rec="'+esc(r.id)+'">'+(r.foto?'<img src="'+esc(fotoUrl(r.foto))+'" alt="" loading="lazy">':"")+esc(r.naam)+'<small>'+(r.status==="verwerken"?"ingrediënten worden opgehaald":(r.ingredienten||[]).length+" ingrediënten")+(r.personen?" · "+esc(r.personen)+" pers.":"")+'</small></button><span class="racts"><button type="button" class="ib" data-redit="'+esc(r.id)+'" aria-label="Wijzig '+esc(r.naam)+'"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8zM19.7 7.3a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.3 1.3 2.8 2.8z"/></svg></button><button type="button" class="ib" data-rdel="'+esc(r.id)+'" aria-label="Verwijder '+esc(r.naam)+'"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg></button></span></div>').join("")+"</div>"
       :'<p class="empty-state">Nog geen recepten in deze map.</p>');
   $("f-back").onclick=()=>{openFolder=null;renderRecepten()};
   if(openFolder!==NONE){$("f-edit").onclick=()=>catDialog(openFolder);$("f-del").onclick=()=>delCatDialog(openFolder)}
@@ -635,9 +641,9 @@ function renderIngEdit(r){const L=r.ingredienten||[];
     try{const n=await parseIng(t);if(n.length)await save([...(r.ingredienten||[]),...n])}catch(e){msg("m-ing","Toevoegen lukte niet.",false)}$("ni-add").disabled=false};
   $("ni-add").onclick=add;$("ni-naam").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}};
 }
-function openRecept(id){
+function openRecept(id,editName){
   const r=S.recepten.find(x=>x.id===id);if(!r)return;
-  $("dlg-b").innerHTML=(r.foto?'<img class="photo" src="'+esc(fotoUrl(r.foto))+'" alt="'+esc(r.naam)+'">':"")+'<h2>'+esc(r.naam)+'</h2>'+
+  $("dlg-b").innerHTML=(r.foto?'<img class="photo" src="'+esc(fotoUrl(r.foto))+'" alt="'+esc(r.naam)+'">':"")+'<div class="rtitle" id="r-title"></div>'+
     '<div class="rmap"><span class="rml">Map</span><button type="button" class="mapbtn" id="e-cat" aria-expanded="false" style="--fc:'+esc(r.categorie?catColor(r.categorie):"#8a8f88")+'">'+esc(r.categorie||NONE)+' ▾</button>'+(r.personen?'<span class="hint">'+esc(r.personen)+' personen</span>':"")+'</div><div class="mapkeuze" id="e-maps" hidden>'+cats().map(c=>'<button type="button" data-map="'+esc(c.naam)+'" style="--fc:'+esc(c.kleur)+'"'+(c.naam===r.categorie?' aria-current="true"':"")+'>'+esc(c.naam)+'</button>').join("")+'<button type="button" data-map=""'+(r.categorie?"":' aria-current="true"')+'>'+esc(NONE)+'</button></div><div class="msg" id="m-e"></div>'+
     '<div id="ing-edit"></div>'+
     '<div class="rlink" id="r-link"></div>'+
@@ -660,6 +666,13 @@ function openRecept(id){
           if(noIng){await db.collection("inbox").doc(uid()).set({type:"vast",receptId:r.id,url,naam:r.naam,personen:r.personen||4,status:"nieuw",at:Date.now()});fireNow()}else toast("Link bewaard.")}catch(err){msg("m-e","Link bewaren lukte niet.",false)}};
       $("l-ok").onclick=ok;$("e-url").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ok()}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();renderLink()}}}};
   renderLink();
+  const renderTitle=edit=>{const t=$("r-title");
+    if(!edit){t.innerHTML='<h2>'+esc(r.naam)+'</h2><button type="button" class="ib" id="t-ed" aria-label="Naam wijzigen"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8zM19.7 7.3a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.3 1.3 2.8 2.8z"/></svg></button>';$("t-ed").onclick=()=>renderTitle(true);return}
+    t.innerHTML='<input id="t-in" value="'+esc(r.naam)+'" aria-label="Naam van het recept"><button type="button" class="ib" id="t-ok" aria-label="Bewaren">✓</button>';const i=$("t-in");i.focus();i.select();
+    const ok=async()=>{const n=i.value.trim();if(!n||n===r.naam)return renderTitle(false);
+      try{await db.collection("recepten").doc(r.id).update({naam:n});r.naam=n;renderTitle(false);toast("Naam gewijzigd.")}catch(err){msg("m-e","Naam wijzigen lukte niet.",false)}};
+    $("t-ok").onclick=ok;i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ok()}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();renderTitle(false)}}};
+  renderTitle(!!editName);
   renderIngEdit(r);
   // Inplannen gebeurt in het gsm-vriendelijke formulier op Invoer, met dit recept al gekozen.
   $("d-plan").onclick=()=>{dlg.close();location.hash="#invoer";const rad=document.querySelector("input[name=bron][value=recept]");rad.checked=true;rad.dispatchEvent(new Event("change"));
@@ -667,7 +680,12 @@ function openRecept(id){
   $("d-del").onclick=async()=>{if($("d-del").dataset.sure){await db.collection("recepten").doc(r.id).delete();dlg.close()}else{$("d-del").dataset.sure=1;$("d-del").textContent="Tik nogmaals om te verwijderen"}};
   dlg.showModal();
 }
-$("rlist").addEventListener("click",e=>{const b=e.target.closest("[data-rec]");if(b)openRecept(b.dataset.rec)});
+$("rlist").addEventListener("click",async e=>{const d=e.target.closest("[data-rdel]");
+  if(d){// tweede tik bevestigt, zodat een misklik geen recept wist
+    if(!d.classList.contains("sure")){d.classList.add("sure");d.setAttribute("aria-label","Tik nogmaals om te verwijderen");setTimeout(()=>d.classList.remove("sure"),3000);return}
+    try{await db.collection("recepten").doc(d.dataset.rdel).delete();toast("Recept verwijderd.")}catch(err){toast("Verwijderen lukte niet.",true)}return}
+  const w=e.target.closest("[data-redit]");if(w)return openRecept(w.dataset.redit,true);
+  const b=e.target.closest("[data-rec]");if(b)openRecept(b.dataset.rec)});
 $("days").addEventListener("keydown",e=>{const m=e.target.closest(".meal");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openMeal(m.dataset.meal)}});
 
 // Foto verkleinen tot max 1200 px (JPEG) en opslaan als asset; geeft het id terug.
