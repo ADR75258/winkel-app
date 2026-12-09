@@ -254,6 +254,14 @@ a{color:var(--red)}
 .rmap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}.rmap label{margin:0;font-weight:700}.rmap select{width:auto;flex:1;min-width:140px}
 .rlink{display:flex;align-items:center;gap:6px;margin-top:14px}.rlink a{font-weight:700}.rlink input{flex:1}.rlink .ib,.ing.ed li .ib{flex:none}.rlink .ib{width:36px;min-height:36px;font-size:16px;background:transparent;color:var(--mut);border:0}
 .ing.ed input.ied{flex:1;min-height:38px;margin:0}
+.ing li{font-size:14px}
+.ing.ed li{gap:2px}.ing.ed li>span:first-child{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ing.ed .stepper{padding:1px}.ing.ed .stepper .st{width:26px;min-height:26px;font-size:15px;padding:0}.ing.ed .stepper .q{min-width:42px;font-size:12px}
+.ing.ed .ib{width:30px;min-height:30px;font-size:14px}.ing.ed .ib svg{width:15px;height:15px}
+.rmap{gap:8px;margin:2px 0 6px}.rmap label{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.rmap select{flex:none;min-width:0;width:auto;min-height:30px;height:30px;padding:2px 28px 2px 12px;font-size:13px;font-weight:600;border-radius:99px}
+.rmap .hint{font-size:12px;margin:0}
+#v-lijst .bar{flex-wrap:wrap;gap:8px}#v-lijst .bar button{margin:0;min-height:34px;padding:6px 14px;font-size:13px}
 </style>
 </head>
 <body>
@@ -315,8 +323,8 @@ a{color:var(--red)}
       <div class="msg" id="m-fire" role="status"></div>
     </div>
     <div class="bar">
-      <h2 style="flex:1">Winkellijst <span id="count" class="hint"></span></h2>
-      <button type="button" class="ghost" id="dl" hidden>Download Excel</button>
+      <h2 style="flex:1 1 100%;margin:0">Winkellijst <span id="count" class="hint"></span></h2>
+      <button type="button" class="ghost" id="wipe">Lijst wissen</button>
       <button type="button" class="ghost" id="clear">Gekochte wissen</button>
     </div>
     <div id="list"></div>
@@ -602,7 +610,7 @@ function openMeal(k){
 }
 // Ingrediënten van een vast recept zelf aanpassen; overschrijft wat Claude uit de link las. kopen:false = blijft in het recept, maar komt niet op de winkellijst.
 function renderIngEdit(r){const L=r.ingredienten||[];
-  $("ing-edit").innerHTML=(L.length?'<p class="hint">Pas aantallen aan voor '+esc(r.personen||4)+' personen. 🛒 uit = staat in huis, komt niet op de winkellijst.</p><ul class="ing ed">'+L.map((i,k)=>'<li class="'+(i.kopen===false?"nb":"")+'"><span>'+esc(i.naam)+'</span><span class="stepper"><button type="button" class="st" data-ik="'+k+'" data-d="-1" aria-label="Minder '+esc(i.naam)+'"'+(stepQ(i.hoeveelheid,-1)===null?" disabled":"")+'>−</button><span class="q">'+esc(i.hoeveelheid||"–")+'</span><button type="button" class="st" data-ik="'+k+'" data-d="1" aria-label="Meer '+esc(i.naam)+'">+</button></span><button type="button" class="ib kb" data-ik="'+k+'" data-kopen aria-pressed="'+(i.kopen!==false)+'" aria-label="'+esc(i.naam)+' op de winkellijst">🛒</button><button type="button" class="ib" data-ik="'+k+'" data-wijzig aria-label="Wijzig '+esc(i.naam)+'"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8zM19.7 7.3a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.3 1.3 2.8 2.8z"/></svg></button><button type="button" class="ib" data-ik="'+k+'" data-weg aria-label="Verwijder '+esc(i.naam)+'"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg></button></li>').join("")+"</ul>":'<p class="hint">Nog geen ingrediënten bekend.</p>')+
+  $("ing-edit").innerHTML=(L.length?'<p class="hint">Pas aantallen aan voor '+esc(r.personen||4)+' personen. 🛒 uit = staat in huis, komt niet op de winkellijst.</p><ul class="ing ed">'+L.map((i,k)=>'<li class="'+(i.kopen===false?"nb":"")+'"><span title="'+esc(i.naam)+'">'+esc(i.naam)+'</span><span class="stepper"><button type="button" class="st" data-ik="'+k+'" data-d="-1" aria-label="Minder '+esc(i.naam)+'"'+(stepQ(i.hoeveelheid,-1)===null?" disabled":"")+'>−</button><span class="q">'+esc(i.hoeveelheid||"–")+'</span><button type="button" class="st" data-ik="'+k+'" data-d="1" aria-label="Meer '+esc(i.naam)+'">+</button></span><button type="button" class="ib kb" data-ik="'+k+'" data-kopen aria-pressed="'+(i.kopen!==false)+'" aria-label="'+esc(i.naam)+' op de winkellijst">🛒</button><button type="button" class="ib" data-ik="'+k+'" data-wijzig aria-label="Wijzig '+esc(i.naam)+'"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8zM19.7 7.3a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.3 1.3 2.8 2.8z"/></svg></button><button type="button" class="ib" data-ik="'+k+'" data-weg aria-label="Verwijder '+esc(i.naam)+'"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg></button></li>').join("")+"</ul>":'<p class="hint">Nog geen ingrediënten bekend.</p>')+
     '<div class="addi"><input id="ni-naam" placeholder="Ingrediënt toevoegen, bv. 2 uien" aria-label="Ingrediënt toevoegen"><button type="button" class="ib" id="ni-add" aria-label="Toevoegen">+</button></div><div class="msg" id="m-ing"></div>';
   const save=async L=>{r.ingredienten=L;renderIngEdit(r);try{await db.collection("recepten").doc(r.id).update({ingredienten:L,status:"klaar"})}catch(e){msg("m-ing","Opslaan lukte niet.",false)}};
   $("ing-edit").onclick=e=>{const b=e.target.closest("[data-ik]");if(!b)return;const k=+b.dataset.ik,L2=(r.ingredienten||[]).map(i=>({...i}));
@@ -824,6 +832,11 @@ $("f-schrap").onsubmit=async e=>{e.preventDefault();if(!db)return msg("m-schrap"
   }catch(err){msg("m-schrap",err&&err.code==="rate_limited"?"Even te veel verzoeken, probeer zo opnieuw.":"Schrappen lukte niet. Probeer opnieuw.",false)}b.disabled=false};
 $("undo").onclick=async()=>{for(const i of lastDeleted){const{id,...d}=i;await db.collection("items").doc(id).set(d)}msg("m-schrap","Teruggezet.");$("undo").hidden=true;lastDeleted=[]};
 
+// Hele winkellijst wissen: tweede tik bevestigt.
+$("wipe").onclick=async()=>{const b=$("wipe");if(!S.items.length)return;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tik nogmaals: alles wissen";setTimeout(()=>{delete b.dataset.sure;b.textContent="Lijst wissen"},4000);return}
+  delete b.dataset.sure;b.textContent="Lijst wissen";b.disabled=true;
+  try{for(const i of S.items)await db.collection("items").doc(i.id).delete();toast("Winkellijst gewist.")}catch(err){toast("Wissen lukte niet volledig. Probeer opnieuw.",true)}b.disabled=false};
 $("clear").onclick=async()=>{for(const i of S.items.filter(i=>i.gekocht))await db.collection("items").doc(i.id).delete()};
 
 // Start Claude meteen via de geplande taak; geeft {ok, reden} terug.
@@ -855,11 +868,6 @@ $("kar-test").onclick=async()=>{msg("m-kar","Verbinding testen…");if(!mcp)mcp=
   try{const f=await fire(true,"Verbindingstest vanuit de app: niets te doen als de inbox leeg is.");msg("m-kar",f.ok?"Verbinding werkt: Claude werd echt gestart.":"Starten mislukt: "+f.reden,f.ok)}
   catch(err){msg("m-kar","Test mislukt: "+((err&&(err.code||err.message))||"onbekende fout"),false)}};
 
-$("dl").onclick=async()=>{
-  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const rows=[["Categorie","Artikel","Hoeveelheid","Gekocht","Bron"]].concat(CATS.flatMap(c=>S.items.filter(i=>(CATS.includes(i.categorie)?i.categorie:"Overige")===c).map(i=>[c,i.naam,i.hoeveelheid,i.gekocht?"ja":"",i.bron])));
-  try{await downloads.save({filename:"winkellijst-"+today+".csv",data:"﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n")})}catch(err){}
-};
 
 (async()=>{
   const timer=setTimeout(()=>{$("status").textContent="Laden duurt lang. Ben je aangemeld bij Claude?"},10000);
@@ -871,7 +879,6 @@ $("dl").onclick=async()=>{
   // Instellingen (mappen, verbinding) alleen voor eigenaar/bewerkers; de db-regels dwingen dit ook af.
   claude.use("user").then(async u=>{document.body.classList.toggle("is-beheer",!!(u&&await u.canEdit()))});
   claude.use("sample").then(s=>{sample=s});
-  claude.use("downloads").then(d=>{downloads=d;$("dl").hidden=!d});
   claude.use("assets").then(a=>{assets=a;$("v-foto-box").hidden=!a});
   claude.use("mcp").then(m=>{mcp=m;$("fire").hidden=!(mcp&&S.cfg.triggerId)});
 })();
