@@ -440,7 +440,7 @@ select.pk-src{display:none!important}
         <div class="msg" id="m-schrap" role="status"></div>
         <button type="button" class="ghost" id="undo" hidden>Ongedaan maken</button>
       </form></div></dialog>
-<dialog id="dlg-dag" aria-labelledby="dd-t"><div class="dlg-b"><h2 id="dd-t">Kies een dag</h2><div class="ddnav"><button type="button" class="ib" id="dd-prev" aria-label="Vorige twee weken">‹</button><span id="dd-r"></span><button type="button" class="ib" id="dd-next" aria-label="Volgende twee weken">›</button></div><div class="mini" id="dd-grid"></div><div class="ddl" id="dd-list"></div></div></dialog>
+<dialog id="dlg-dag" aria-labelledby="dd-t"><div class="dlg-b"><h2 id="dd-t">Kies een dag</h2><div class="ddnav"><button type="button" class="ib" id="dd-prev" aria-label="Week terug">‹</button><span id="dd-r"></span><button type="button" class="ib" id="dd-next" aria-label="Week verder">›</button></div><div class="mini" id="dd-grid"></div><div class="ddl" id="dd-list"></div></div></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <dialog id="pick" aria-label="Kies"><div class="pk-h"><strong id="pk-t"></strong><button type="button" class="x" id="pk-x" aria-label="Sluiten">×</button></div><input id="pk-q" type="search" placeholder="Zoeken…" aria-label="Zoeken"><div id="pk-l" role="listbox"></div></dialog>
 <dialog id="dlg"><button type="button" class="x dlg-close" id="dlg-x" aria-label="Sluiten">×</button><div class="dlg-b" id="dlg-b"></div></dialog>
@@ -843,16 +843,16 @@ $("f-rec").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 ["rec-dag","rec-mom","rec-keer"].forEach(id=>$(id).addEventListener("change",syncChips));
 // Agenda van twee weken, altijd vanaf de maandag van deze week (wens Arsene).
 const dayMeals=d=>S.menu.filter(m=>mDate(m)===d).sort((a,b)=>MOMENTEN.indexOf(mMom(a))-MOMENTEN.indexOf(mMom(b)));
-// Blader per twee weken binnen het venster; de verborgen datumkiezer werkte niet vanuit een open venster (bug 10/12).
+// Toont 5 weken vanaf de week van vandaag; pijltjes schuiven 1 week (wens Arsene 10/12). Blader binnen het venster; de verborgen datumkiezer werkte niet vanuit een open venster (bug 10/12).
 let ddOff=0;
-function openDag(off){if(typeof off!=="number"){const sel0=$("rec-dag").value,t0=parse(today),m0=plus(today,-((t0.getDay()+6)%7));ddOff=sel0&&sel0>=m0?Math.floor((parse(sel0)-parse(m0))/864e5/14):0}else ddOff=Math.max(0,off);
-  const t=parse(today),mon=plus(plus(today,-((t.getDay()+6)%7)),ddOff*14),sel=$("rec-dag").value;
-  {const a=parse(mon),z=parse(plus(mon,13));$("dd-r").textContent=a.getDate()+" "+MND[a.getMonth()]+" – "+z.getDate()+" "+MND[z.getMonth()];$("dd-prev").disabled=ddOff===0}
-  $("dd-grid").innerHTML=["ma","di","wo","do","vr","za","zo"].map(d=>'<span class="wd">'+d+"</span>").join("")+[...Array(14)].map((_,i)=>{const d=plus(mon,i),x=parse(d),past=d<today,ms=dayMeals(d);
+function openDag(off){ddOff=typeof off==="number"?Math.max(0,off):0;
+  const t=parse(today),mon=plus(plus(today,-((t.getDay()+6)%7)),ddOff*7),sel=$("rec-dag").value;
+  {const a=parse(mon),z=parse(plus(mon,34));$("dd-r").textContent=a.getDate()+" "+MND[a.getMonth()]+" – "+z.getDate()+" "+MND[z.getMonth()];$("dd-prev").disabled=ddOff===0}
+  $("dd-grid").innerHTML=["ma","di","wo","do","vr","za","zo"].map(d=>'<span class="wd">'+d+"</span>").join("")+[...Array(35)].map((_,i)=>{const d=plus(mon,i),x=parse(d),past=d<today,ms=dayMeals(d);
     return '<button type="button" data-pick="'+d+'" class="'+(d===sel?"on ":"")+(d===today?"now ":"")+(ms.length?"has":"")+'"'+(past?" disabled":"")+' aria-label="'+DAGEN_L[x.getDay()]+" "+x.getDate()+" "+MND[x.getMonth()]+(ms.length?", al gepland: "+esc(ms.map(m=>m.maaltijd).join(", ")):"")+'">'+x.getDate()+
       '<i class="dots">'+ms.slice(0,4).map(m=>'<i style="background:'+esc(mealColor(m))+'"></i>').join("")+"</i></button>"}).join("");
-  const plan=[...Array(14)].map((_,i)=>plus(mon,i)).filter(d=>d>=today&&dayMeals(d).length);
-  $("dd-list").innerHTML=plan.length?"<h3>Al gepland</h3><ul>"+plan.map(d=>{const x=parse(d);return "<li><b>"+DAGEN[x.getDay()]+" "+x.getDate()+"/"+(x.getMonth()+1)+"</b><span>"+dayMeals(d).map(m=>'<i style="background:'+esc(mealColor(m))+'"></i>'+esc(MOK[mMom(m)])+": "+esc(m.maaltijd)).join("<br>")+"</span></li>"}).join("")+"</ul>":'<p class="hint">Nog niets gepland in deze twee weken.</p>';
+  const plan=[...Array(35)].map((_,i)=>plus(mon,i)).filter(d=>d>=today&&dayMeals(d).length);
+  $("dd-list").innerHTML=plan.length?"<h3>Al gepland</h3><ul>"+plan.map(d=>{const x=parse(d);return "<li><b>"+DAGEN[x.getDay()]+" "+x.getDate()+"/"+(x.getMonth()+1)+"</b><span>"+dayMeals(d).map(m=>'<i style="background:'+esc(mealColor(m))+'"></i>'+esc(MOK[mMom(m)])+": "+esc(m.maaltijd)).join("<br>")+"</span></li>"}).join("")+"</ul>":'<p class="hint">Nog niets gepland in deze weken.</p>';
   if(!$("dlg-dag").open)$("dlg-dag").showModal()}
 $("dd-prev").onclick=()=>openDag(ddOff-1);$("dd-next").onclick=()=>openDag(ddOff+1);
 $("dd-grid").onclick=e=>{const b=e.target.closest("[data-pick]");if(!b||b.disabled)return;$("rec-dag").value=b.dataset.pick;syncChips();$("dlg-dag").close()};
