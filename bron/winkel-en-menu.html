@@ -310,6 +310,7 @@ select.pk-src{display:none!important}
 #pk-l button[aria-selected]{background:color-mix(in srgb,#3cc9b6 22%,transparent);font-weight:700}
 #pk-l .pk-empty{color:var(--mut)}
 .pk-g{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:10px 10px 2px}
+.ddnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}.ddnav span{font-size:14px;font-weight:600}.ddnav .ib{width:40px;min-height:40px;font-size:22px;background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}.ddnav .ib:disabled{opacity:.3}
 </style>
 </head>
 <body>
@@ -439,8 +440,7 @@ select.pk-src{display:none!important}
         <div class="msg" id="m-schrap" role="status"></div>
         <button type="button" class="ghost" id="undo" hidden>Ongedaan maken</button>
       </form></div></dialog>
-<dialog id="dlg-dag" aria-labelledby="dd-t"><div class="dlg-b"><h2 id="dd-t">Kies een dag</h2><div class="mini" id="dd-grid"></div><div class="ddl" id="dd-list"></div>
-  <button type="button" class="ghost wide" id="dd-ander">Andere datum kiezen…</button></div></dialog>
+<dialog id="dlg-dag" aria-labelledby="dd-t"><div class="dlg-b"><h2 id="dd-t">Kies een dag</h2><div class="ddnav"><button type="button" class="ib" id="dd-prev" aria-label="Vorige twee weken">‹</button><span id="dd-r"></span><button type="button" class="ib" id="dd-next" aria-label="Volgende twee weken">›</button></div><div class="mini" id="dd-grid"></div><div class="ddl" id="dd-list"></div></div></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <dialog id="pick" aria-label="Kies"><div class="pk-h"><strong id="pk-t"></strong><button type="button" class="x" id="pk-x" aria-label="Sluiten">×</button></div><input id="pk-q" type="search" placeholder="Zoeken…" aria-label="Zoeken"><div id="pk-l" role="listbox"></div></dialog>
 <dialog id="dlg"><button type="button" class="x dlg-close" id="dlg-x" aria-label="Sluiten">×</button><div class="dlg-b" id="dlg-b"></div></dialog>
@@ -843,15 +843,19 @@ $("f-rec").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 ["rec-dag","rec-mom","rec-keer"].forEach(id=>$(id).addEventListener("change",syncChips));
 // Agenda van twee weken, altijd vanaf de maandag van deze week (wens Arsene).
 const dayMeals=d=>S.menu.filter(m=>mDate(m)===d).sort((a,b)=>MOMENTEN.indexOf(mMom(a))-MOMENTEN.indexOf(mMom(b)));
-function openDag(){const t=parse(today),mon=plus(today,-((t.getDay()+6)%7)),sel=$("rec-dag").value;
+// Blader per twee weken binnen het venster; de verborgen datumkiezer werkte niet vanuit een open venster (bug 10/12).
+let ddOff=0;
+function openDag(off){if(typeof off!=="number"){const sel0=$("rec-dag").value,t0=parse(today),m0=plus(today,-((t0.getDay()+6)%7));ddOff=sel0&&sel0>=m0?Math.floor((parse(sel0)-parse(m0))/864e5/14):0}else ddOff=Math.max(0,off);
+  const t=parse(today),mon=plus(plus(today,-((t.getDay()+6)%7)),ddOff*14),sel=$("rec-dag").value;
+  {const a=parse(mon),z=parse(plus(mon,13));$("dd-r").textContent=a.getDate()+" "+MND[a.getMonth()]+" – "+z.getDate()+" "+MND[z.getMonth()];$("dd-prev").disabled=ddOff===0}
   $("dd-grid").innerHTML=["ma","di","wo","do","vr","za","zo"].map(d=>'<span class="wd">'+d+"</span>").join("")+[...Array(14)].map((_,i)=>{const d=plus(mon,i),x=parse(d),past=d<today,ms=dayMeals(d);
     return '<button type="button" data-pick="'+d+'" class="'+(d===sel?"on ":"")+(d===today?"now ":"")+(ms.length?"has":"")+'"'+(past?" disabled":"")+' aria-label="'+DAGEN_L[x.getDay()]+" "+x.getDate()+" "+MND[x.getMonth()]+(ms.length?", al gepland: "+esc(ms.map(m=>m.maaltijd).join(", ")):"")+'">'+x.getDate()+
       '<i class="dots">'+ms.slice(0,4).map(m=>'<i style="background:'+esc(mealColor(m))+'"></i>').join("")+"</i></button>"}).join("");
   const plan=[...Array(14)].map((_,i)=>plus(mon,i)).filter(d=>d>=today&&dayMeals(d).length);
   $("dd-list").innerHTML=plan.length?"<h3>Al gepland</h3><ul>"+plan.map(d=>{const x=parse(d);return "<li><b>"+DAGEN[x.getDay()]+" "+x.getDate()+"/"+(x.getMonth()+1)+"</b><span>"+dayMeals(d).map(m=>'<i style="background:'+esc(mealColor(m))+'"></i>'+esc(MOK[mMom(m)])+": "+esc(m.maaltijd)).join("<br>")+"</span></li>"}).join("")+"</ul>":'<p class="hint">Nog niets gepland in deze twee weken.</p>';
-  $("dlg-dag").showModal()}
+  if(!$("dlg-dag").open)$("dlg-dag").showModal()}
+$("dd-prev").onclick=()=>openDag(ddOff-1);$("dd-next").onclick=()=>openDag(ddOff+1);
 $("dd-grid").onclick=e=>{const b=e.target.closest("[data-pick]");if(!b||b.disabled)return;$("rec-dag").value=b.dataset.pick;syncChips();$("dlg-dag").close()};
-$("dd-ander").onclick=()=>{const i=$("rec-dag");try{i.showPicker()}catch(_){i.classList.remove("datepick");i.focus()}};
 $("rec-dag").addEventListener("change",()=>{$("rec-dag").classList.add("datepick");if($("dlg-dag").open)$("dlg-dag").close()});
 $("dlg-dag").addEventListener("click",e=>{if(e.target===$("dlg-dag"))$("dlg-dag").close()});
 // Losse producten en schrappen als pop-up (wens Arsene 8/12).
