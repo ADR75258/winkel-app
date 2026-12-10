@@ -843,15 +843,15 @@ $("f-rec").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 ["rec-dag","rec-mom","rec-keer"].forEach(id=>$(id).addEventListener("change",syncChips));
 // Agenda van twee weken, altijd vanaf de maandag van deze week (wens Arsene).
 const dayMeals=d=>S.menu.filter(m=>mDate(m)===d).sort((a,b)=>MOMENTEN.indexOf(mMom(a))-MOMENTEN.indexOf(mMom(b)));
-// Toont 5 weken vanaf de week van vandaag; pijltjes schuiven 1 week (wens Arsene 10/12). Blader binnen het venster; de verborgen datumkiezer werkte niet vanuit een open venster (bug 10/12).
+// Toont 4 weken vanaf de week van vandaag; pijltjes schuiven 1 week (wens Arsene 10/12). Blader binnen het venster; de verborgen datumkiezer werkte niet vanuit een open venster (bug 10/12).
 let ddOff=0;
 function openDag(off){ddOff=typeof off==="number"?Math.max(0,off):0;
   const t=parse(today),mon=plus(plus(today,-((t.getDay()+6)%7)),ddOff*7),sel=$("rec-dag").value;
-  {const a=parse(mon),z=parse(plus(mon,34));$("dd-r").textContent=a.getDate()+" "+MND[a.getMonth()]+" – "+z.getDate()+" "+MND[z.getMonth()];$("dd-prev").disabled=ddOff===0}
-  $("dd-grid").innerHTML=["ma","di","wo","do","vr","za","zo"].map(d=>'<span class="wd">'+d+"</span>").join("")+[...Array(35)].map((_,i)=>{const d=plus(mon,i),x=parse(d),past=d<today,ms=dayMeals(d);
+  {const a=parse(mon),z=parse(plus(mon,27));$("dd-r").textContent=a.getDate()+" "+MND[a.getMonth()]+" – "+z.getDate()+" "+MND[z.getMonth()];$("dd-prev").disabled=ddOff===0}
+  $("dd-grid").innerHTML=["ma","di","wo","do","vr","za","zo"].map(d=>'<span class="wd">'+d+"</span>").join("")+[...Array(28)].map((_,i)=>{const d=plus(mon,i),x=parse(d),past=d<today,ms=dayMeals(d);
     return '<button type="button" data-pick="'+d+'" class="'+(d===sel?"on ":"")+(d===today?"now ":"")+(ms.length?"has":"")+'"'+(past?" disabled":"")+' aria-label="'+DAGEN_L[x.getDay()]+" "+x.getDate()+" "+MND[x.getMonth()]+(ms.length?", al gepland: "+esc(ms.map(m=>m.maaltijd).join(", ")):"")+'">'+x.getDate()+
       '<i class="dots">'+ms.slice(0,4).map(m=>'<i style="background:'+esc(mealColor(m))+'"></i>').join("")+"</i></button>"}).join("");
-  const plan=[...Array(35)].map((_,i)=>plus(mon,i)).filter(d=>d>=today&&dayMeals(d).length);
+  const plan=[...Array(28)].map((_,i)=>plus(mon,i)).filter(d=>d>=today&&dayMeals(d).length);
   $("dd-list").innerHTML=plan.length?"<h3>Al gepland</h3><ul>"+plan.map(d=>{const x=parse(d);return "<li><b>"+DAGEN[x.getDay()]+" "+x.getDate()+"/"+(x.getMonth()+1)+"</b><span>"+dayMeals(d).map(m=>'<i style="background:'+esc(mealColor(m))+'"></i>'+esc(MOK[mMom(m)])+": "+esc(m.maaltijd)).join("<br>")+"</span></li>"}).join("")+"</ul>":'<p class="hint">Nog niets gepland in deze weken.</p>';
   if(!$("dlg-dag").open)$("dlg-dag").showModal()}
 $("dd-prev").onclick=()=>openDag(ddOff-1);$("dd-next").onclick=()=>openDag(ddOff+1);
