@@ -274,6 +274,31 @@ a{color:var(--red)}
 .racts .ib.sure{background:var(--red);color:#fff}
 .rwrap:has(img) .racts{top:auto;bottom:10px;transform:none}
 .rtitle{display:flex;align-items:center;gap:4px;padding-right:44px}.rtitle h2{margin:0;padding-right:0!important}.rtitle input{flex:1;font-size:18px;font-weight:700;margin:0}
+/* UI/UX-review 10/12: leesbaarheid, raakvlakken, weekmenu als lijst op gsm */
+.wdn{display:none}
+#list{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important}
+main{padding-bottom:calc(130px + env(safe-area-inset-bottom))!important}
+nav a{font-size:11px!important}
+.hint,.rcard small,.folder small{font-size:12px!important}
+.stepper .q{font-size:12px!important}.meal .mo{font-size:11px!important}
+/* grotere raakvlakken zonder de look te veranderen */
+.st,.ing.ed .ib,.racts .ib,.rlink .ib,.rtitle .ib,.item input{position:relative}
+.st::after,.ing.ed .ib::after,.racts .ib::after,.rlink .ib::after,.rtitle .ib::after{content:"";position:absolute;inset:-6px}
+.item input::after{inset:-8px}
+button:active,a.btn:active,.meal:active,.rcard:active{opacity:.75;transition:opacity .08s}
+:focus-visible{outline:2px solid #6fe3d3!important;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(max-width:600px){
+ .cal{grid-template-columns:1fr!important;gap:8px!important}
+ .cal .wd{display:none!important}
+ .cell{min-height:58px!important;display:grid!important;grid-template-columns:44px 1fr;column-gap:10px;row-gap:6px;align-items:start;padding:10px 12px!important}
+ .cell .dn{grid-row:1;grid-column:1;align-self:start;width:34px!important;height:34px!important;line-height:34px!important;font-size:15px!important}
+ .cell .wdn{display:block;grid-row:2;grid-column:1;text-align:center;width:34px;font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-top:-4px}
+ .cell>.meal{grid-column:2;font-size:14px!important;padding:8px 10px!important;hyphens:none;word-break:normal}
+ .cell>.meal .mo{display:inline;margin-right:6px}
+ .cell>:not(.dn):not(.wdn):not(.meal){grid-column:2}
+ .cell.past{opacity:.55}
+}
 </style>
 </head>
 <body>
@@ -320,7 +345,7 @@ a{color:var(--red)}
           <label><input type="radio" name="wl" value="met" checked><span>Met winkellijst</span></label>
           <label><input type="radio" name="wl" value="zonder"><span>Zonder winkellijst</span></label>
         </div>
-        <p class="hint" id="rec-hint">Met winkellijst: ingrediënten komen op de lijst, omgerekend naar personen en keren. Meer keren = ook de dagen erna.</p>
+        <p class="hint" id="rec-hint">Met winkellijst: ingrediënten komen op de lijst, omgerekend naar personen. Meer keren = je eet het ook de dagen erna; de ingrediënten tellen maar één keer.</p>
         <button class="wide">Inplannen</button>
         <div class="msg" id="m-rec" role="status"></div>
       </form>
@@ -342,7 +367,7 @@ a{color:var(--red)}
     <div id="list"></div>
     <div class="card" style="margin-top:22px">
       <h2>Bestellen bij Collect&amp;Go</h2>
-      <p class="hint">Is de lijst klaar? Dan zet Claude alles in de winkelkar op Collect&amp;Go: witte producten eerst, met je bewaarde productkeuzes, en promo's worden gemeld. Claude kiest geen afhaalmoment en betaalt niet: dat doe je zelf na nakijken. De knop opent Collect&amp;Go: meld je daar aan in Chrome op je computer. Claude begint meteen. Lukt dat niet, dan zie je hieronder waarom en wordt de opdracht binnen het uur opgepikt.</p>
+      <p class="hint">Lijst klaar? Claude zet alles in je Collect&amp;Go-kar (witte producten en je vaste keuzes eerst) en meldt promo's. Afhaalmoment kiezen en betalen doe je zelf, na nakijken.</p>
       <a class="btn" id="kar" href="https://www.collectandgo.be/nl/home" target="_blank" rel="noopener">Claude mag de winkelkar vullen</a>
       <button type="button" class="ghost beheer" id="kar-test">Verbinding testen</button>
       <div class="msg" id="m-kar" role="status"></div>
@@ -502,7 +527,7 @@ function renderMenu(){
   const a=parse(days[0]),b=parse(days[13]);
   $("cal-title").textContent=a.getMonth()===b.getMonth()?MAAND[a.getMonth()]+" "+a.getFullYear():MAAND[a.getMonth()]+" – "+MAAND[b.getMonth()]+" "+b.getFullYear();
   $("days").innerHTML=["ma","di","wo","do","vr","za","zo"].map(d=>'<div class="wd">'+d+"</div>").join("")+days.map(k=>{const d=parse(k);
-    return '<div class="cell'+(k===today?" today":"")+(k<today?" past":"")+'" data-date="'+k+'"><span class="dn">'+d.getDate()+"</span>"+
+    return '<div class="cell'+(k===today?" today":"")+(k<today?" past":"")+'" data-date="'+k+'"><span class="dn">'+d.getDate()+'</span><span class="wdn" aria-hidden="true">'+DAGEN[d.getDay()]+"</span>"+
     (m[k]||[]).map(x=>'<div class="meal'+(x.opLijst?"":" free")+'" style="--mc:'+esc(mealColor(x))+'" data-meal="'+esc(x.id)+'" tabindex="0" role="button" title="'+esc(mMom(x)+": "+(x.maaltijd||"Recept"))+'"><span class="mo">'+MOK[mMom(x)]+"</span>"+esc(x.maaltijd||"Recept")+
       (x.status==="verwerken"?"<small>wordt verwerkt</small>":"")+(x.personen?"<small>"+esc(x.personen)+" pers.</small>":"")+
       '<button class="x" data-mdel="'+esc(x.id)+'" aria-label="Verwijder maaltijd">×</button></div>').join("")+"</div>"}).join("");
@@ -728,7 +753,7 @@ document.addEventListener("change",async e=>{const id=e.target.dataset.buy;if(id
 async function removeMeal(id){
   const x=S.menu.find(m=>m.id===id);if(!x)return;const base=baseName(x.maaltijd);
   let list=x.aandeel;
-  if(!list&&x.opLijst&&(x.ingredienten||[]).length){const r=mealRec(x),f=(x.personen||4)/((r&&r.personen)||x.personen||4);list=x.ingredienten.filter(i=>i.kopen!==false).map(i=>({naam:i.naam,hoeveelheid:mulQ(i.hoeveelheid,f)}))}
+  if(!list&&x.opLijst&&(x.ingredienten||[]).length){const r=mealRec(x),n=x.inbox?S.menu.filter(m=>m.inbox===x.inbox).length||1:1,f=(x.personen||4)/((r&&r.personen)||x.personen||4)/n;list=x.ingredienten.filter(i=>i.kopen!==false).map(i=>({naam:i.naam,hoeveelheid:mulQ(i.hoeveelheid,f)}))}
   const weg=[],minder=[],bleef=[],nogIn=S.menu.some(m=>m.id!==id&&baseName(m.maaltijd)===base);
   for(const l of list||[]){
     const it=S.items.find(i=>i.id===l.itemId&&!i.gekocht)||S.items.find(i=>!i.gekocht&&same(i.naam,l.naam)&&String(i.bron||"").split(", ").includes(base));
@@ -759,7 +784,8 @@ async function addItems(list,bron){
 
 // Plant een vast recept in; ingrediënten x (personen / receptpersonen) x keer op de lijst.
 async function planRecipe(r,{dag,moment,keer,met,pers}){
-  const ing=(r.ingredienten||[]).filter(i=>i.kopen!==false),rp=r.personen||4,f=keer*pers/rp;
+  // Meer keren = hetzelfde gerecht meerdere avonden eten: ingrediënten maar één keer (wens Arsene 9/12).
+  const ing=(r.ingredienten||[]).filter(i=>i.kopen!==false),rp=r.personen||4,f=pers/rp;
   if(met&&!ing.length&&String(r.url).startsWith("http")){const iid=uid();
     const ids=await setMeal(dag,{maaltijd:r.naam,moment,personen:pers,opLijst:true,recept:r.url,receptId:r.id,status:"verwerken",inbox:iid},keer);
     await db.collection("inbox").doc(iid).set({type:"recept",url:r.url,personen:pers,naam:r.naam,datum:dag,keer,moment,menuIds:ids,receptId:r.id,status:"nieuw",at:Date.now()});fireNow();return}
@@ -821,7 +847,7 @@ for(const [b,d,f] of [["open-prod","dlg-prod","prod"],["open-schrap","dlg-schrap
   $(d).addEventListener("click",e=>{if(e.target===$(d)||e.target.closest("[data-close]"))$(d).close()})}
 const bron=()=>document.querySelector("input[name=bron]:checked").value;
 document.querySelectorAll("input[name=bron]").forEach(i=>i.onchange=()=>{$("bron-recept").hidden=bron()!=="recept";$("bron-eigen").hidden=bron()!=="eigen";
-  $("rec-hint").textContent=bron()==="eigen"?"Een eigen naam heeft geen ingrediënten: zet wat nodig is via Losse producten.":"Met winkellijst: ingrediënten komen op de lijst, omgerekend naar personen en keren. Meer keren = ook de dagen erna."});
+  $("rec-hint").textContent=bron()==="eigen"?"Een eigen naam heeft geen ingrediënten: zet wat nodig is via Losse producten.":"Met winkellijst: ingrediënten komen op de lijst, omgerekend naar personen. Meer keren = je eet het ook de dagen erna; de ingrediënten tellen maar één keer."});
 $("f-rec").onsubmit=async e=>{e.preventDefault();if(!db)return msg("m-rec","Nog niet verbonden.",false);
   const dag=$("rec-dag").value;if(!dag)return msg("m-rec","Kies een dag.",false);
   const met=document.querySelector("input[name=wl]:checked").value==="met",keer=+$("rec-keer").value,moment=$("rec-mom").value,pers=Math.max(1,parseInt($("rec-pers").value)||4);
