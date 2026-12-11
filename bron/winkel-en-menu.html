@@ -311,6 +311,28 @@ select.pk-src{display:none!important}
 #pk-l .pk-empty{color:var(--mut)}
 .pk-g{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:10px 10px 2px}
 .ddnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}.ddnav span{font-size:14px;font-weight:600}.ddnav .ib{width:40px;min-height:40px;font-size:22px;background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}.ddnav .ib:disabled{opacity:.3}
+
+/* Impeccable 11/12: kritiek + gsm/computer + vereenvoudiging */
+header{max-width:1100px;margin:0 auto;padding-left:20px!important;padding-right:16px!important}
+/* wissen is geen hoofdactie: rustige knoppen, de winkelkarknop blijft de enige gevulde */
+#wipe,#clear{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;min-height:40px;padding:8px 16px;font-size:14px}
+#wipe{color:light-dark(#b3261e,#ff9b8f)!important}
+#list .catg:first-child>.cat{margin-top:6px}
+@media(max-width:600px){
+ header p{display:none}
+ header h1{font-size:26px!important}
+ #cal-title{font-size:19px;white-space:nowrap}
+ .cell:not(:has(.meal)){min-height:44px!important;padding-top:6px!important;padding-bottom:6px!important}
+ .cell:not(:has(.meal)) .wdn{grid-row:1;grid-column:2;text-align:left;width:auto;margin:0;align-self:center}
+}
+@media(min-width:900px){
+ /* invoer: snelle acties links, maaltijd inplannen rechts */
+ #v-invoer .grid{grid-template-columns:1fr 1fr;align-items:start}
+ #v-invoer .quick{grid-column:1}
+ /* winkellijst samen nakijken op de computer: categorieën in twee kolommen, alles in één oogopslag */
+ #list{columns:2;column-gap:20px}
+ #list .catg{break-inside:avoid;padding-top:1px}
+}
 </style>
 </head>
 <body>
@@ -357,7 +379,7 @@ select.pk-src{display:none!important}
           <label><input type="radio" name="wl" value="met" checked><span>Met winkellijst</span></label>
           <label><input type="radio" name="wl" value="zonder"><span>Zonder winkellijst</span></label>
         </div>
-        <p class="hint" id="rec-hint">Met winkellijst: ingrediënten komen op de lijst, omgerekend naar personen. Meer keren = je eet het ook de dagen erna; de ingrediënten tellen maar één keer.</p>
+        <p class="hint" id="rec-hint">Ingrediënten gaan naar de lijst, omgerekend naar personen. Meer keren = ook de dagen erna, ingrediënten tellen één keer.</p>
         <button class="wide">Inplannen</button>
         <div class="msg" id="m-rec" role="status"></div>
       </form>
@@ -394,7 +416,7 @@ select.pk-src{display:none!important}
       <button type="button" class="ghost" id="next" aria-label="Volgende week">›</button>
     </div>
     <div class="cal" id="days"></div>
-    <div class="legend"><span>Kleur = map van het recept</span><span><i></i>boodschappen op lijst</span><span><i class="g"></i>zonder boodschappen</span><span>Sleep een maaltijd naar een andere dag. Staat daar al iets op hetzelfde moment (ontbijt, lunch, avondmaal, dessert), dan wisselen ze van plaats.</span></div>
+    <div class="legend"><span>Kleur = map van het recept</span><span><i></i>boodschappen op lijst</span><span><i class="g"></i>zonder boodschappen</span><span>Sleep een maaltijd naar een andere dag; staat daar al iets op hetzelfde moment, dan wisselen ze.</span></div>
     <p class="msg" id="m-menu" role="status"></p>
   </section>
 
@@ -518,8 +540,8 @@ function renderList(){
   $("count").textContent=it.length?"("+it.filter(i=>!i.gekocht).length+" te kopen)":"";
   if(!it.length){$("list").innerHTML='<p class="empty-state">De lijst is leeg.</p>';return}
   const by={};for(const i of it){const c=CATS.includes(i.categorie)?i.categorie:"Overige";(by[c]??=[]).push(i)}
-  $("list").innerHTML=CATS.filter(c=>by[c]).map(c=>'<h3 class="cat">'+esc(c)+'</h3>'+by[c].sort((a,b)=>String(a.naam).localeCompare(b.naam)).map(i=>
-    '<div class="item'+(i.gekocht?' done':'')+'"><input type="checkbox" data-buy="'+esc(i.id)+'"'+(i.gekocht?' checked':'')+' aria-label="Gekocht: '+esc(i.naam)+'"><span class="n">'+esc(i.naam)+(i.bron?' <span class="tag">'+esc(i.bron)+'</span>':'')+'</span><span class="stepper"><button type="button" class="st" data-step="-1" data-id="'+esc(i.id)+'" aria-label="Minder '+esc(i.naam)+'"'+(stepQ(i.hoeveelheid,-1)===null?" disabled":"")+'>−</button><span class="q">'+esc(i.hoeveelheid||"1")+'</span><button type="button" class="st" data-step="1" data-id="'+esc(i.id)+'" aria-label="Meer '+esc(i.naam)+'">+</button></span><button type="button" class="x del" data-del="'+esc(i.id)+'" aria-label="Verwijder '+esc(i.naam)+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg></button></div>').join("")).join("");
+  $("list").innerHTML=CATS.filter(c=>by[c]).map(c=>'<div class="catg"><h3 class="cat">'+esc(c)+'</h3>'+by[c].sort((a,b)=>String(a.naam).localeCompare(b.naam)).map(i=>
+    '<div class="item'+(i.gekocht?' done':'')+'"><input type="checkbox" data-buy="'+esc(i.id)+'"'+(i.gekocht?' checked':'')+' aria-label="Gekocht: '+esc(i.naam)+'"><span class="n">'+esc(i.naam)+(i.bron?' <span class="tag">'+esc(i.bron)+'</span>':'')+'</span><span class="stepper"><button type="button" class="st" data-step="-1" data-id="'+esc(i.id)+'" aria-label="Minder '+esc(i.naam)+'"'+(stepQ(i.hoeveelheid,-1)===null?" disabled":"")+'>−</button><span class="q">'+esc(i.hoeveelheid||"1")+'</span><button type="button" class="st" data-step="1" data-id="'+esc(i.id)+'" aria-label="Meer '+esc(i.naam)+'">+</button></span><button type="button" class="x del" data-del="'+esc(i.id)+'" aria-label="Verwijder '+esc(i.naam)+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg></button></div>').join("")+'</div>').join("");
 }
 function renderPending(){
   const p=S.inbox.filter(x=>x.status==="nieuw");
@@ -831,7 +853,7 @@ $("rec-sel").onchange=()=>{const r=S.recepten.find(x=>x.id===$("rec-sel").value)
 // Grote tikknoppen op gsm; de verborgen select/date blijft de bron van de waarde.
 function syncChips(){
   const dag=$("rec-dag").value,x=dag&&parse(dag);
-  $("dag-btn").innerHTML=x?'<b>'+(dag===today?"Vandaag":dag===plus(today,1)?"Morgen":DAGEN_L[x.getDay()])+"</b> "+x.getDate()+" "+MND[x.getMonth()]+'<span aria-hidden="true">📅</span>':"Kies een dag";
+  $("dag-btn").innerHTML=x?'<b>'+(dag===today?"Vandaag":dag===plus(today,1)?"Morgen":DAGEN_L[x.getDay()])+"</b> "+x.getDate()+" "+MND[x.getMonth()]+'<span aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3v18H4V4h3zm-1 8v10h12V10zm2 2h3v3H8z"/></svg></span>':"Kies een dag";
   $("c-mom").innerHTML=MOMENTEN.map(m=>'<button type="button" class="chip'+(m===$("rec-mom").value?" on":"")+'" data-mom="'+m+'" aria-pressed="'+(m===$("rec-mom").value)+'">'+m+"</button>").join("");
   $("c-keer").innerHTML=[1,2,3,4].map(k=>'<button type="button" class="chip'+(k==$("rec-keer").value?" on":"")+'" data-keer="'+k+'" aria-pressed="'+(k==$("rec-keer").value)+'" aria-label="'+k+' keer">'+k+"×</button>").join("");
 }
@@ -863,7 +885,7 @@ for(const [b,d,f] of [["open-prod","dlg-prod","prod"],["open-schrap","dlg-schrap
   $(d).addEventListener("click",e=>{if(e.target===$(d)||e.target.closest("[data-close]"))$(d).close()})}
 const bron=()=>document.querySelector("input[name=bron]:checked").value;
 document.querySelectorAll("input[name=bron]").forEach(i=>i.onchange=()=>{$("bron-recept").hidden=bron()!=="recept";$("bron-eigen").hidden=bron()!=="eigen";
-  $("rec-hint").textContent=bron()==="eigen"?"Een eigen naam heeft geen ingrediënten: zet wat nodig is via Losse producten.":"Met winkellijst: ingrediënten komen op de lijst, omgerekend naar personen. Meer keren = je eet het ook de dagen erna; de ingrediënten tellen maar één keer."});
+  $("rec-hint").textContent=bron()==="eigen"?"Een eigen naam heeft geen ingrediënten: zet wat nodig is via Losse producten.":"Ingrediënten gaan naar de lijst, omgerekend naar personen. Meer keren = ook de dagen erna, ingrediënten tellen één keer."});
 $("f-rec").onsubmit=async e=>{e.preventDefault();if(!db)return msg("m-rec","Nog niet verbonden.",false);
   const dag=$("rec-dag").value;if(!dag)return msg("m-rec","Kies een dag.",false);
   const met=document.querySelector("input[name=wl]:checked").value==="met",keer=+$("rec-keer").value,moment=$("rec-mom").value,pers=Math.max(1,parseInt($("rec-pers").value)||4);
