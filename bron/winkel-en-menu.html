@@ -331,8 +331,20 @@ header{max-width:1100px;margin:0 auto;padding-left:20px!important;padding-right:
  #v-invoer .quick{grid-column:1}
  /* winkellijst samen nakijken op de computer: categorieën in twee kolommen, alles in één oogopslag */
  #list{columns:2;column-gap:20px}
- #list .catg{break-inside:avoid;padding-top:1px}
+ #list .catg{break-inside:avoid;padding-top:1px;padding-bottom:10px}
+ #list .catg>.cat{margin-top:6px!important}
 }
+
+/* Impeccable colorize 11/12: kleur = wegwijzer (categorie) en herkomst (receptmap); munt blijft de actiekleur */
+.catg{--cc:light-dark(oklch(.52 .13 var(--hue)),oklch(.8 .12 var(--hue)))}
+.catg[style*="--hue:-1"]{--cc:var(--mut)}
+#v-lijst .catg>.cat{display:flex;align-items:center;gap:8px;color:var(--cc)}
+#v-lijst .catg>.cat::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--cc);flex:none}
+#v-lijst .catg .item:not(.done) input:not(:checked){border-color:color-mix(in srgb,var(--cc) 70%,transparent)}
+.tag[style*="--tc"]{background:color-mix(in srgb,var(--tc) 22%,transparent)!important;border-color:color-mix(in srgb,var(--tc) 55%,transparent)!important;color:var(--ink)!important}
+.item.done .tag{opacity:.6}
+/* bestellen = de eindbestemming van de lijst: muntgloed */
+#v-lijst>.card:last-of-type{border-color:color-mix(in srgb,#3cc9b6 45%,transparent)!important;background:linear-gradient(160deg,color-mix(in srgb,#3cc9b6 16%,transparent),transparent 70%),var(--card)!important}
 </style>
 </head>
 <body>
@@ -469,6 +481,7 @@ header{max-width:1100px;margin:0 auto;padding-left:20px!important;padding-right:
 
 <script>
 {
+const CATHUE={Ontbijt:75,Brood:60,Groenten:145,Fruit:35,Zuivel:240,Vlees:15,Vis:215,Diepvries:200,Koekjes:50,Chips:90,Drank:300,"Kruiden en sauzen":120,Voorraadkast:30,Schoonmaak:185};
 const CATS=["Ontbijt","Brood","Groenten","Fruit","Zuivel","Vlees","Vis","Diepvries","Koekjes","Chips","Drank","Kruiden en sauzen","Voorraadkast","Schoonmaak","Overige"];
 const VIEWS=["invoer","lijst","menu","recepten"];
 const KLEUREN=["#e0532f","#e89a1c","#c9a400","#4f9a3a","#1f8a7a","#2f7fc1","#5b5fc7","#9b4fb5","#d0437a","#7a5a43","#5d6b78"];
@@ -535,13 +548,14 @@ function stepQ(q,d){q=String(q||"").trim();const x=q?qp(q):{n:1,u:""};
   if(W[u]===1&&n>=1000)return fmt(n/1000)+" kg";if(u==="kg"&&n<1)return fmt(n*1000)+" g";
   if(u==="ml"&&n>=1000)return fmt(n/1000)+" l";if(u==="l"&&n<1)return fmt(n*1000)+" ml";
   return fmt(n)+(u?" "+u:"")}
+function tagKleur(b){const r=S.recepten.find(x=>x.naam===String(b).split(", ")[0]);return r&&catNames().includes(r.categorie)?' style="--tc:'+esc(catColor(r.categorie))+'"':''}
 function renderList(){
   const it=S.items;
   $("count").textContent=it.length?"("+it.filter(i=>!i.gekocht).length+" te kopen)":"";
   if(!it.length){$("list").innerHTML='<p class="empty-state">De lijst is leeg.</p>';return}
   const by={};for(const i of it){const c=CATS.includes(i.categorie)?i.categorie:"Overige";(by[c]??=[]).push(i)}
-  $("list").innerHTML=CATS.filter(c=>by[c]).map(c=>'<div class="catg"><h3 class="cat">'+esc(c)+'</h3>'+by[c].sort((a,b)=>String(a.naam).localeCompare(b.naam)).map(i=>
-    '<div class="item'+(i.gekocht?' done':'')+'"><input type="checkbox" data-buy="'+esc(i.id)+'"'+(i.gekocht?' checked':'')+' aria-label="Gekocht: '+esc(i.naam)+'"><span class="n">'+esc(i.naam)+(i.bron?' <span class="tag">'+esc(i.bron)+'</span>':'')+'</span><span class="stepper"><button type="button" class="st" data-step="-1" data-id="'+esc(i.id)+'" aria-label="Minder '+esc(i.naam)+'"'+(stepQ(i.hoeveelheid,-1)===null?" disabled":"")+'>−</button><span class="q">'+esc(i.hoeveelheid||"1")+'</span><button type="button" class="st" data-step="1" data-id="'+esc(i.id)+'" aria-label="Meer '+esc(i.naam)+'">+</button></span><button type="button" class="x del" data-del="'+esc(i.id)+'" aria-label="Verwijder '+esc(i.naam)+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg></button></div>').join("")+'</div>').join("");
+  $("list").innerHTML=CATS.filter(c=>by[c]).map(c=>'<div class="catg" style="--hue:'+(CATHUE[c]??-1)+'"><h3 class="cat">'+esc(c)+'</h3>'+by[c].sort((a,b)=>String(a.naam).localeCompare(b.naam)).map(i=>
+    '<div class="item'+(i.gekocht?' done':'')+'"><input type="checkbox" data-buy="'+esc(i.id)+'"'+(i.gekocht?' checked':'')+' aria-label="Gekocht: '+esc(i.naam)+'"><span class="n">'+esc(i.naam)+(i.bron?' <span class="tag"'+tagKleur(i.bron)+'>'+esc(i.bron)+'</span>':'')+'</span><span class="stepper"><button type="button" class="st" data-step="-1" data-id="'+esc(i.id)+'" aria-label="Minder '+esc(i.naam)+'"'+(stepQ(i.hoeveelheid,-1)===null?" disabled":"")+'>−</button><span class="q">'+esc(i.hoeveelheid||"1")+'</span><button type="button" class="st" data-step="1" data-id="'+esc(i.id)+'" aria-label="Meer '+esc(i.naam)+'">+</button></span><button type="button" class="x del" data-del="'+esc(i.id)+'" aria-label="Verwijder '+esc(i.naam)+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg></button></div>').join("")+'</div>').join("");
 }
 function renderPending(){
   const p=S.inbox.filter(x=>x.status==="nieuw");
