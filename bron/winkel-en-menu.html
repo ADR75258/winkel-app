@@ -371,6 +371,14 @@ nav a[data-v=bofrost]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3
  .brow .bp::before{content:"Prijs ";color:var(--mut);font-weight:400}.brow .be::before{content:"Eigen ";color:var(--mut);font-weight:400}
 }
 @media(min-width:601px){.brow .bpe{display:contents}}
+/* Eigen maaltijd in het weekmenu (13/12): + per dag */
+#days .cell{position:relative}
+#days .addm{grid-column:auto;margin:0;position:absolute;top:6px;right:6px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;background:var(--chip);border:1px solid var(--line);color:var(--mut);font-size:18px;font-weight:600;line-height:1;box-shadow:none;display:flex;align-items:center;justify-content:center}
+#days .addm:hover,#days .addm:focus-visible{color:var(--ink);border-color:var(--red)}
+#days .addm::after{content:"";position:absolute;inset:-8px}
+#e-mom{display:grid;grid-template-columns:repeat(4,1fr)}#e-mom .chip{padding:6px 4px}
+@media(max-width:600px){#days .cell{padding-right:46px!important}#days .addm{top:7px;right:8px;width:32px;height:32px}}
+@media(max-width:480px){#e-mom{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -456,7 +464,7 @@ nav a[data-v=bofrost]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3
       <button type="button" class="ghost" id="next" aria-label="Volgende week">›</button>
     </div>
     <div class="cal" id="days"></div>
-    <div class="legend"><span>Kleur = map van het recept</span><span><i></i>boodschappen op lijst</span><span><i class="g"></i>zonder boodschappen</span><span>Sleep een maaltijd naar een andere dag; staat daar al iets op hetzelfde moment, dan wisselen ze.</span></div>
+    <div class="legend"><span>Kleur = map van het recept</span><span><i></i>boodschappen op lijst</span><span><i class="g"></i>zonder boodschappen</span><span>+ op een dag = eigen maaltijd, zonder boodschappen.</span><span>Sleep een maaltijd naar een andere dag; staat daar al iets op hetzelfde moment, dan wisselen ze.</span></div>
     <p class="msg" id="m-menu" role="status"></p>
   </section>
 
@@ -524,6 +532,15 @@ nav a[data-v=bofrost]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3
         <div style="flex:0 1 150px"><label for="bof-n">Aantal</label><div class="num"><button type="button" class="st" data-bn="-1" aria-label="Minder">−</button><input id="bof-n" type="number" min="1" max="99" value="1" inputmode="numeric"><button type="button" class="st" data-bn="1" aria-label="Meer">+</button></div></div></div>
         <button>Toevoegen</button>
         <div class="msg" id="m-bof" role="status"></div>
+      </form></div></dialog>
+<dialog id="dlg-eigen" class="pop"><button type="button" class="x dlg-close" data-close aria-label="Sluiten">×</button><div class="dlg-b"><form id="f-eigen">
+        <h2>Eigen maaltijd</h2>
+        <p class="hint" id="e-dag"></p>
+        <label for="e-naam">Naam van de maaltijd</label><input id="e-naam" type="text" required autocomplete="off" placeholder="bv. Frietjes, restjes, op restaurant">
+        <label id="l-emom">Moment</label><div class="chips" id="e-mom" role="group" aria-labelledby="l-emom"></div>
+        <p class="hint">Zonder boodschappen: er komt niets op de winkellijst.</p>
+        <button>In het weekmenu zetten</button>
+        <div class="msg" id="m-eigen" role="status"></div>
       </form></div></dialog>
 <dialog id="dlg-dag" aria-labelledby="dd-t"><div class="dlg-b"><h2 id="dd-t">Kies een dag</h2><div class="ddnav"><button type="button" class="ib" id="dd-prev" aria-label="Week terug">‹</button><span id="dd-r"></span><button type="button" class="ib" id="dd-next" aria-label="Week verder">›</button></div><div class="mini" id="dd-grid"></div><div class="ddl" id="dd-list"></div></div></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -626,7 +643,7 @@ function renderMenu(){
   const a=parse(days[0]),b=parse(days[13]);
   $("cal-title").textContent=a.getMonth()===b.getMonth()?MAAND[a.getMonth()]+" "+a.getFullYear():MAAND[a.getMonth()]+" – "+MAAND[b.getMonth()]+" "+b.getFullYear();
   $("days").innerHTML=["ma","di","wo","do","vr","za","zo"].map(d=>'<div class="wd">'+d+"</div>").join("")+days.map(k=>{const d=parse(k);
-    return '<div class="cell'+(k===today?" today":"")+(k<today?" past":"")+'" data-date="'+k+'"><span class="dn">'+d.getDate()+'</span><span class="wdn" aria-hidden="true">'+DAGEN[d.getDay()]+"</span>"+
+    return '<div class="cell'+(k===today?" today":"")+(k<today?" past":"")+'" data-date="'+k+'"><span class="dn">'+d.getDate()+'</span><span class="wdn" aria-hidden="true">'+DAGEN[d.getDay()]+"</span>"+'<button type="button" class="addm" data-add="'+k+'" aria-label="Eigen maaltijd op '+DAGEN_L[d.getDay()]+" "+d.getDate()+" "+MND[d.getMonth()]+'">+</button>'+
     (m[k]||[]).map(x=>'<div class="meal'+(x.opLijst?"":" free")+'" style="--mc:'+esc(mealColor(x))+'" data-meal="'+esc(x.id)+'" tabindex="0" role="button" title="'+esc(mMom(x)+": "+(x.maaltijd||"Recept"))+'"><span class="mo">'+MOK[mMom(x)]+"</span>"+esc(x.maaltijd||"Recept")+
       (x.status==="verwerken"?"<small>wordt verwerkt</small>":"")+(x.personen?"<small>"+esc(x.personen)+" pers.</small>":"")+
       '<button class="x" data-mdel="'+esc(x.id)+'" aria-label="Verwijder maaltijd">×</button></div>').join("")+"</div>"}).join("");
@@ -810,6 +827,20 @@ $("rlist").addEventListener("click",async e=>{const d=e.target.closest("[data-rd
     try{await db.collection("recepten").doc(d.dataset.rdel).delete();toast("Recept verwijderd.")}catch(err){toast("Verwijderen lukte niet.",true)}return}
   const w=e.target.closest("[data-redit]");if(w)return openRecept(w.dataset.redit,true);
   const b=e.target.closest("[data-rec]");if(b)openRecept(b.dataset.rec)});
+// Eigen maaltijd rechtstreeks in het weekmenu, altijd zonder boodschappen (wens Arsene 13/12).
+let eDag=null,eMom="Avondmaal";
+const eChips=()=>{$("e-mom").innerHTML=MOMENTEN.map(m=>'<button type="button" class="chip'+(m===eMom?" on":"")+'" data-emom="'+m+'" aria-pressed="'+(m===eMom)+'">'+m+"</button>").join("")};
+$("days").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;eDag=b.dataset.add;const x=parse(eDag);
+  const vrij=m=>!S.menu.some(y=>mDate(y)===eDag&&mMom(y)===m);eMom=vrij("Avondmaal")?"Avondmaal":MOMENTEN.find(vrij)||"Avondmaal";
+  $("e-dag").textContent=(eDag===today?"Vandaag, ":"")+DAGEN_L[x.getDay()]+" "+x.getDate()+" "+MND[x.getMonth()];
+  $("e-naam").value="";$("m-eigen").textContent="";eChips();$("dlg-eigen").showModal();setTimeout(()=>$("e-naam").focus(),50)});
+$("e-mom").onclick=e=>{const b=e.target.closest("[data-emom]");if(b){eMom=b.dataset.emom;eChips()}};
+$("dlg-eigen").addEventListener("click",e=>{if(e.target===$("dlg-eigen")||e.target.closest("[data-close]"))$("dlg-eigen").close()});
+$("f-eigen").onsubmit=async e=>{e.preventDefault();if(!db)return msg("m-eigen","Nog niet verbonden.",false);
+  const naam=$("e-naam").value.trim();if(!naam)return msg("m-eigen","Geef de maaltijd een naam.",false);
+  const b=e.submitter;b.disabled=true;
+  try{await setMeal(eDag,{maaltijd:naam,moment:eMom,opLijst:false,status:"klaar"},1);$("dlg-eigen").close();toast(naam+" staat in het weekmenu, zonder boodschappen.")}
+  catch(err){msg("m-eigen","Opslaan lukte niet. Probeer opnieuw.",false)}b.disabled=false};
 $("days").addEventListener("keydown",e=>{const m=e.target.closest(".meal");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openMeal(m.dataset.meal)}});
 
 // Foto verkleinen tot max 1200 px (JPEG) en opslaan als asset; geeft het id terug.
