@@ -345,6 +345,32 @@ header{max-width:1100px;margin:0 auto;padding-left:20px!important;padding-right:
 .item.done .tag{opacity:.6}
 /* bestellen = de eindbestemming van de lijst: muntgloed */
 #v-lijst>.card:last-of-type{border-color:color-mix(in srgb,#3cc9b6 45%,transparent)!important;background:linear-gradient(160deg,color-mix(in srgb,#3cc9b6 16%,transparent),transparent 70%),var(--card)!important}
+/* Bofrost (13/12): aparte leverancier, artikelnummers aan de deur */
+nav a[data-v=bofrost]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.5 10.6l3.6-1.2-.6-3.6M20.5 13.4l-3.6 1.2.6 3.6M3.5 13.4l3.6 1.2-.6 3.6M20.5 10.6l-3.6-1.2.6-3.6%27/%3E%3C/svg%3E")}
+.qa.bof .qi{background:#3a8fd6;font-size:22px!important}
+.bhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bhead h2{flex:1}.bhead h2 .hint{font-size:13px;font-weight:400;margin:0 0 0 6px}.bhead button{margin:0}
+.bofcard{border-color:color-mix(in srgb,#3a8fd6 40%,transparent)!important}
+.boft{margin-top:10px}
+.brow{display:grid;grid-template-columns:62px minmax(0,1fr) auto 78px 86px 40px;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.brow.bh{font-size:12px;color:var(--mut);font-weight:600;padding-top:0}
+.brow .bnr{font:700 15px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.5px}
+.brow .bom small{display:block;color:var(--mut);font-size:12px}
+.brow .bom a{color:inherit}
+.brow .bp,.brow .be{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.brow .be{font-weight:700;color:var(--grn)}
+.brow .wait{color:var(--mut);font-style:italic}.brow .bad{color:var(--red)}
+.brow .x{justify-self:end}
+.btot{display:flex;justify-content:flex-end;gap:18px;padding:10px 0 0;font-size:14px;font-variant-numeric:tabular-nums}.btot b{color:var(--grn)}
+.bhist{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.bhist .bom{flex:1}.bhist button{margin:0;min-height:36px;padding:4px 14px}
+@media(max-width:600px){
+ .brow{grid-template-columns:54px minmax(0,1fr) 40px;grid-template-areas:"nr om x" "nr st st" "nr pr pr";row-gap:4px}
+ .brow.bh{display:none}
+ .brow .bnr{grid-area:nr;align-self:start;font-size:14px}.brow .bom{grid-area:om}.brow .x{grid-area:x;align-self:start}
+ .brow .stepper{grid-area:st;justify-self:start}
+ .brow .bpe{grid-area:pr;display:flex;gap:14px}
+ .brow .bp::before{content:"Prijs ";color:var(--mut);font-weight:400}.brow .be::before{content:"Eigen ";color:var(--mut);font-weight:400}
+}
+@media(min-width:601px){.brow .bpe{display:contents}}
 </style>
 </head>
 <body>
@@ -356,6 +382,7 @@ header{max-width:1100px;margin:0 auto;padding-left:20px!important;padding-right:
     <a href="#lijst" data-v="lijst">Winkellijst</a>
     <a href="#menu" data-v="menu">Weekmenu</a>
     <a href="#recepten" data-v="recepten">Recepten</a>
+    <a href="#bofrost" data-v="bofrost">Bofrost</a>
   </nav>
 </header>
 <main>
@@ -366,6 +393,7 @@ header{max-width:1100px;margin:0 auto;padding-left:20px!important;padding-right:
       <div class="quick">
         <button type="button" class="qa" id="open-prod"><span class="qi" aria-hidden="true">＋</span><span class="qt"><b>Producten toevoegen</b><small>bv. 8 tomaten, melk, Griekse yoghurt</small></span><span class="qc" aria-hidden="true">›</span></button>
         <button type="button" class="qa alt" id="open-schrap"><span class="qi" aria-hidden="true">−</span><span class="qt"><b>Schrappen van de lijst</b><small>bv. 2 bananen, de mango mag weg</small></span><span class="qc" aria-hidden="true">›</span></button>
+        <button type="button" class="qa bof" id="open-bof"><span class="qi" aria-hidden="true">❄</span><span class="qt"><b>Bofrost-artikel</b><small>artikelnummer en aantal, bv. 00709 × 2</small></span><span class="qc" aria-hidden="true">›</span></button>
       </div>
 
       <form class="card" id="f-rec">
@@ -411,6 +439,10 @@ header{max-width:1100px;margin:0 auto;padding-left:20px!important;padding-right:
       <button type="button" id="clear">Gekochte wissen</button>
     </div>
     <div id="list"></div>
+    <div class="card bofcard" style="margin-top:22px">
+      <div class="bhead"><h2>Bofrost <span class="hint">aan de deur, niet bij Collect&amp;Go</span></h2><button type="button" class="ghost" data-bofadd>+ Artikel</button></div>
+      <div class="boft" data-boft></div>
+    </div>
     <div class="card" style="margin-top:22px">
       <h2>Bestellen bij Collect&amp;Go</h2>
       <p class="hint">Lijst klaar? Claude zet alles in je Collect&amp;Go-kar (witte producten en je vaste keuzes eerst) en meldt promo's. Afhaalmoment kiezen en betalen doe je zelf, na nakijken.</p>
@@ -440,6 +472,21 @@ header{max-width:1100px;margin:0 auto;padding-left:20px!important;padding-right:
     </div>
     <p class="hint" id="r-hint">Elke categorie is een map. Tik op een map om de recepten te zien.</p>
     <div id="rlist"></div>
+  </section>
+
+  <section id="v-bofrost" hidden>
+    <div class="card bofcard">
+      <div class="bhead"><h2>Bofrost-bestelling</h2><button type="button" data-bofadd>+ Artikel</button></div>
+      <p class="hint">Geef deze artikelnummers door aan de verkoper aan de deur. Omschrijving en prijs komen van bofrost.be; eigen prijs = websiteprijs − 20%.</p>
+      <div class="boft" data-boft></div>
+      <button type="button" class="ghost" id="bof-done" hidden>Bestelling doorgegeven: lijst leegmaken</button>
+      <div class="msg" id="m-bofl" role="status"></div>
+    </div>
+    <div class="card" id="bof-hist-c" style="margin-top:16px" hidden>
+      <h2>Eerder besteld</h2>
+      <p class="hint">Tik + om een artikel opnieuw op de bestelling te zetten.</p>
+      <div id="bof-hist"></div>
+    </div>
   </section>
 </main>
 <dialog id="dlg-new"><button type="button" class="x dlg-close" id="new-x" aria-label="Sluiten">×</button><div class="dlg-b">
@@ -474,6 +521,14 @@ header{max-width:1100px;margin:0 auto;padding-left:20px!important;padding-right:
         <div class="msg" id="m-schrap" role="status"></div>
         <button type="button" class="ghost" id="undo" hidden>Ongedaan maken</button>
       </form></div></dialog>
+<dialog id="dlg-bof" class="pop"><button type="button" class="x dlg-close" data-close aria-label="Sluiten">×</button><div class="dlg-b"><form id="f-bof">
+        <h2>Bofrost-artikel toevoegen</h2>
+        <p class="hint">Het artikelnummer staat in de Bofrost-catalogus en op bofrost.be (bv. 00709). Omschrijving en prijs worden opgezocht.</p>
+        <div class="row"><div><label for="bof-nr">Artikelnummer</label><input id="bof-nr" required inputmode="numeric" autocomplete="off" placeholder="bv. 00709" pattern="\s*\d{1,6}\s*"></div>
+        <div style="flex:0 1 150px"><label for="bof-n">Aantal</label><div class="num"><button type="button" class="st" data-bn="-1" aria-label="Minder">−</button><input id="bof-n" type="number" min="1" max="99" value="1" inputmode="numeric"><button type="button" class="st" data-bn="1" aria-label="Meer">+</button></div></div></div>
+        <button>Toevoegen</button>
+        <div class="msg" id="m-bof" role="status"></div>
+      </form></div></dialog>
 <dialog id="dlg-dag" aria-labelledby="dd-t"><div class="dlg-b"><h2 id="dd-t">Kies een dag</h2><div class="ddnav"><button type="button" class="ib" id="dd-prev" aria-label="Week terug">‹</button><span id="dd-r"></span><button type="button" class="ib" id="dd-next" aria-label="Week verder">›</button></div><div class="mini" id="dd-grid"></div><div class="ddl" id="dd-list"></div></div></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <dialog id="pick" aria-label="Kies"><div class="pk-h"><strong id="pk-t"></strong><button type="button" class="x" id="pk-x" aria-label="Sluiten">×</button></div><input id="pk-q" type="search" placeholder="Zoeken…" aria-label="Zoeken"><div id="pk-l" role="listbox"></div></dialog>
@@ -483,7 +538,7 @@ header{max-width:1100px;margin:0 auto;padding-left:20px!important;padding-right:
 {
 const CATHUE={Ontbijt:75,Brood:60,Groenten:145,Fruit:35,Zuivel:240,Vlees:15,Vis:215,Diepvries:200,Koekjes:50,Chips:90,Drank:300,"Kruiden en sauzen":120,Voorraadkast:30,Schoonmaak:185};
 const CATS=["Ontbijt","Brood","Groenten","Fruit","Zuivel","Vlees","Vis","Diepvries","Koekjes","Chips","Drank","Kruiden en sauzen","Voorraadkast","Schoonmaak","Overige"];
-const VIEWS=["invoer","lijst","menu","recepten"];
+const VIEWS=["invoer","lijst","menu","recepten","bofrost"];
 const KLEUREN=["#e0532f","#e89a1c","#c9a400","#4f9a3a","#1f8a7a","#2f7fc1","#5b5fc7","#9b4fb5","#d0437a","#7a5a43","#5d6b78"];
 const DEFCATS=[["Ontbijt","#e89a1c"],["Lunch","#c9a400"],["Pasta","#e0532f"],["Rijst","#1f8a7a"],["Aardappelen","#7a5a43"],["Vlees","#d0437a"],["Vis","#2f7fc1"],["Vegetarisch","#4f9a3a"],["Groenten","#4f9a3a"],["Soep","#5b5fc7"],["Ovenschotel","#9b4fb5"],["Dessert","#d0437a"]];
 // Zolang er nog geen mappen bewaard zijn, tonen we de standaardmappen; bij de eerste wijziging worden ze bewaard.
@@ -529,7 +584,7 @@ const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const plus=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const msg=(id,t,ok=true)=>{const e=$(id);e.textContent=t;e.className="msg "+(ok?"ok":"err")};
-const S={items:[],menu:[],inbox:[],recepten:[],cats:[],cfg:{}};
+const S={items:[],menu:[],inbox:[],recepten:[],cats:[],cfg:{},bof:[],bofArt:[]};
 let db=null,sample=null,mcp=null,downloads=null,assets=null,lastDeleted=[];
 const today=iso(new Date());
 $("rec-dag").value=today;syncChips();
@@ -560,9 +615,9 @@ function renderList(){
 function renderPending(){
   const p=S.inbox.filter(x=>x.status==="nieuw");
   $("pend").hidden=!p.length;
-  $("pend-list").innerHTML=p.map(x=>"<li>"+esc(x.type==="recept"||x.type==="vast"?"Recept: "+(x.naam||x.url)+" ("+x.personen+" pers.)":x.type==="schrap"?"Schrappen: "+x.tekst:x.type==="winkelkar"?"Winkelkar vullen op Collect&Go ("+x.aantal+" artikels)":"Producten: "+x.tekst)+"</li>").join("");
+  $("pend-list").innerHTML=p.map(x=>"<li>"+esc(x.type==="recept"||x.type==="vast"?"Recept: "+(x.naam||x.url)+" ("+x.personen+" pers.)":x.type==="schrap"?"Schrappen: "+x.tekst:x.type==="winkelkar"?"Winkelkar vullen op Collect&Go ("+x.aantal+" artikels)":x.type==="bofrost"?"Bofrost-artikel "+x.nr+" opzoeken":"Producten: "+x.tekst)+"</li>").join("");
   const fail=S.inbox.filter(x=>x.status==="fout");
-  if(fail.length)$("pend-list").innerHTML+=fail.map(x=>'<li>Niet gelukt: '+esc(x.naam||x.url||x.tekst)+" — "+esc(x.resultaat)+"</li>").join(""),$("pend").hidden=false;
+  if(fail.length)$("pend-list").innerHTML+=fail.map(x=>'<li>Niet gelukt: '+esc(x.naam||x.url||x.tekst||(x.nr?"Bofrost "+x.nr:""))+" — "+esc(x.resultaat)+"</li>").join(""),$("pend").hidden=false;
 }
 const MAAND=["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
 let weekStart=(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)})();
@@ -672,7 +727,7 @@ $("new-cat").onclick=()=>catDialog(null);
 const dlgNew=$("dlg-new");$("new-x").onclick=()=>dlgNew.close();dlgNew.addEventListener("click",e=>{if(e.target===dlgNew)dlgNew.close()});
 $("new-rec").onclick=()=>{$("v-foto").value="";$("v-foto-n").textContent="";$("v-cat").innerHTML=catOpts(openFolder&&openFolder!==NONE?openFolder:catNames()[0]);msg("m-vast","");dlgNew.showModal();$("v-naam").focus()};
 $("rlist").addEventListener("click",e=>{const f=e.target.closest("[data-folder]");if(f){openFolder=f.dataset.folder;renderRecepten();scrollTo(0,0)}});
-const render=()=>{renderList();renderPending();renderMenu();renderRecepten();fillRecSel()};render();
+const render=()=>{renderList();renderPending();renderMenu();renderRecepten();fillRecSel();renderBof()};render();
 
 // Detailvenster
 const dlg=$("dlg");$("dlg-x").onclick=()=>dlg.close();
@@ -974,12 +1029,80 @@ $("kar-test").onclick=async()=>{msg("m-kar","Verbinding testen…");if(!mcp)mcp=
   catch(err){msg("m-kar","Test mislukt: "+((err&&(err.code||err.message))||"onbekende fout"),false)}};
 
 
+// ---- Bofrost (wens Arsene 13/12): aparte leverancier. Deze artikels gaan nooit in de Collect&Go-kar; ze worden aan de deur doorgegeven.
+const BOF_KORTING=0.2;
+const eur=n=>typeof n==="number"&&isFinite(n)?n.toFixed(2).replace(".",",")+" €":"";
+const bofNr=v=>{const d=String(v||"").replace(/\D/g,"");return d?d.padStart(5,"0"):""};
+// Zoekt in de markdown van bofrost.be/search enkel het artikel met exact dit nummer (nooit een ander zoekresultaat): omschrijving, inhoud en (huidige) prijs.
+function parseBof(md,nr){md=String(md||"");const re=/\[([^\]]+?)\]\((https:\/\/www\.bofrost\.be\/[^)\s]*?_(\d{4,6})\.html[^)\s]*)\)/g;let m,hit=null;
+  while((m=re.exec(md))){if(m[1].startsWith("!"))continue;const h={txt:m[1],url:m[2].split("?")[0],nr:m[3],end:re.lastIndex};if(h.nr===nr){hit=h;break}}
+  if(!hit)return null;
+  const parts=hit.txt.split(/\\?\n/).map(x=>x.replace(/\\/g,"").trim()).filter(Boolean);
+  const omschrijving=parts[0]||"",inhoud=parts[1]&&!parts[1].startsWith("(")?parts[1]:"";
+  let seg=md.slice(hit.end);const stop=seg.search(/incl\. BTW|\n\[!\[/);if(stop>0)seg=seg.slice(0,stop);
+  const pr=[...seg.matchAll(/(\d{1,4}(?:\.\d{3})*,\d{2})\s*€/g)].map(x=>+x[1].replace(/\./g,"").replace(",","."));
+  return omschrijving?{nr:hit.nr,omschrijving,inhoud,prijs:pr.length?pr[pr.length-1]:null,url:hit.url}:null}
+function mdOf(x){if(x==null)return"";if(typeof x==="string"){try{return mdOf(JSON.parse(x))}catch(e){return x}}
+  if(Array.isArray(x))return x.map(mdOf).find(Boolean)||"";if(typeof x==="object"){if(typeof x.markdown==="string")return x.markdown;if(typeof x.text==="string")return mdOf(x.text);for(const v of Object.values(x)){const r=mdOf(v);if(r&&/€|bofrost/i.test(r))return r}}return""}
+// Rechtstreeks opzoeken via de Firecrawl-connector van wie de app gebruikt; lukt dat niet, dan verwerkt Claude het (inbox type "bofrost").
+async function bofLookup(nr){if(!mcp)mcp=await claude.use("mcp");if(!mcp)throw new Error("geen mcp");
+  const r=await mcp.callTool("Firecrawl","firecrawl_scrape",{url:"https://www.bofrost.be/search?text="+nr,formats:["markdown"],onlyMainContent:true,objective:"Omschrijving en prijs van Bofrost-artikel "+nr+" opzoeken voor een gezinsbestellijst"});
+  return parseBof(mdOf(r&&(r.payload??r)),nr)}
+async function bofFill(id,nr,cached){
+  try{const a=await bofLookup(nr);
+    if(a){const d={omschrijving:a.omschrijving,inhoud:a.inhoud,prijs:a.prijs,url:a.url,status:"klaar"};await db.collection("bofrost").doc(id).update(d);
+      await db.collection("bofrostArt").doc(nr).set({nr,...d,at:Date.now()});return}
+    await db.collection("bofrost").doc(id).update(cached?{status:"klaar"}:{status:"fout",fout:"Niet gevonden op bofrost.be"})}
+  catch(err){console.warn("bofrost opzoeken",err);
+    if(cached)return db.collection("bofrost").doc(id).update({status:"klaar"});// eerder opgezochte gegevens volstaan
+    await db.collection("inbox").doc(uid()).set({type:"bofrost",bofrostId:id,nr,status:"nieuw",at:Date.now()});fire(true)}}
+async function bofAdd(nrIn,n){const nr=bofNr(nrIn);if(!nr)throw new Error("nr");n=Math.max(1,Math.min(99,parseInt(n)||1));
+  const ex=S.bof.find(b=>b.nr===nr);
+  if(ex){await db.collection("bofrost").doc(ex.id).update({aantal:(ex.aantal||1)+n,at:Date.now()});return {nr,n:(ex.aantal||1)+n,naam:ex.omschrijving}}
+  const art=S.bofArt.find(a=>a.id===nr||a.nr===nr),id=uid();
+  await db.collection("bofrost").doc(id).set({nr,aantal:n,omschrijving:art?.omschrijving||"",inhoud:art?.inhoud||"",prijs:art?.prijs??null,url:art?.url||"",status:"opzoeken",at:Date.now()});
+  bofFill(id,nr,!!art?.omschrijving);return {nr,n,naam:art?.omschrijving||""}}
+function bofTable(){const L=[...S.bof].sort((a,b)=>(a.at||0)-(b.at||0));
+  if(!L.length)return '<p class="hint" style="margin:6px 0 0">Nog geen Bofrost-artikels.</p>';
+  let tw=0,te=0,open=false;
+  const rows=L.map(b=>{const n=b.aantal||1,p=typeof b.prijs==="number"?b.prijs:null;if(p!=null){tw+=p*n;te+=p*n*(1-BOF_KORTING)}else open=true;
+    const om=b.omschrijving?(b.url&&b.url.startsWith("https://")?'<a href="'+esc(b.url)+'" target="_blank" rel="noopener">'+esc(b.omschrijving)+'</a>':esc(b.omschrijving))+(b.inhoud?"<small>"+esc(b.inhoud)+"</small>":"")
+      :b.status==="fout"?'<span class="bad">'+esc(b.fout||"Niet gevonden")+'</span>':'<span class="wait">Opzoeken…</span>';
+    return '<div class="brow"><span class="bnr">'+esc(b.nr)+'</span><span class="bom">'+om+'</span><span class="stepper"><button type="button" class="st" data-bstep="-1" data-id="'+esc(b.id)+'" aria-label="Minder"'+(n<=1?" disabled":"")+'>−</button><span class="q">'+n+' st</span><button type="button" class="st" data-bstep="1" data-id="'+esc(b.id)+'" aria-label="Meer">+</button></span><span class="bpe"><span class="bp">'+(p!=null?eur(p):"–")+'</span><span class="be">'+(p!=null?eur(p*(1-BOF_KORTING)):"–")+'</span></span><button type="button" class="x" data-bdel="'+esc(b.id)+'" aria-label="Verwijder '+esc(b.nr)+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg></button></div>'}).join("");
+  return '<div class="brow bh"><span>Nr</span><span>Omschrijving</span><span>Aantal</span><span class="bp">Prijs/st</span><span class="be">Eigen/st</span><span></span></div>'+rows+
+    '<div class="btot"><span>Totaal website '+eur(tw)+'</span><span>Eigen prijs <b>'+eur(te)+'</b></span></div>'+(open?'<p class="hint" style="text-align:right;margin:4px 0 0">Nog niet alle prijzen gekend.</p>':"")}
+function renderBof(){const h=bofTable();document.querySelectorAll("[data-boft]").forEach(e=>e.innerHTML=h);$("bof-done").hidden=!S.bof.length;
+  const on=new Set(S.bof.map(b=>b.nr)),H=S.bofArt.filter(a=>!on.has(a.nr||a.id)).sort((a,b)=>String(a.omschrijving).localeCompare(b.omschrijving));
+  $("bof-hist-c").hidden=!H.length;
+  $("bof-hist").innerHTML=H.map(a=>'<div class="bhist"><span class="bnr" style="font-family:ui-monospace,monospace;font-weight:700">'+esc(a.nr||a.id)+'</span><span class="bom">'+esc(a.omschrijving)+(a.inhoud?' <span class="hint">'+esc(a.inhoud)+'</span>':"")+'</span><span class="hint" style="margin:0">'+eur(a.prijs)+'</span><button type="button" data-badd="'+esc(a.nr||a.id)+'" aria-label="Opnieuw bestellen">+</button></div>').join("")}
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-bofadd],[data-bstep],[data-bdel],[data-badd]");if(!t)return;
+  if(t.hasAttribute("data-bofadd")){$("open-bof").click();return}
+  if(!db)return toast("Nog niet verbonden.",true);
+  try{
+    if(t.dataset.bstep){const b=S.bof.find(x=>x.id===t.dataset.id);if(!b)return;const n=Math.max(1,(b.aantal||1)+ +t.dataset.bstep);b.aantal=n;renderBof();await db.collection("bofrost").doc(b.id).update({aantal:n})}
+    if(t.dataset.bdel){S.bof=S.bof.filter(x=>x.id!==t.dataset.bdel);renderBof();await db.collection("bofrost").doc(t.dataset.bdel).delete()}
+    if(t.dataset.badd){await bofAdd(t.dataset.badd,1);toast("Op de Bofrost-bestelling gezet.")}
+  }catch(err){toast("Bewaren lukte niet. Probeer opnieuw.",true)}});
+$("open-bof").onclick=()=>{$("dlg-bof").showModal();$("m-bof").textContent="";setTimeout(()=>$("bof-nr").focus(),50)};
+$("dlg-bof").addEventListener("click",e=>{const d=$("dlg-bof");if(e.target===d||e.target.closest("[data-close]"))d.close();
+  const b=e.target.closest("[data-bn]");if(b){const i=$("bof-n");i.value=Math.min(99,Math.max(1,(parseInt(i.value)||1)+ +b.dataset.bn))}});
+$("f-bof").onsubmit=async e=>{e.preventDefault();if(!db)return msg("m-bof","Nog niet verbonden.",false);
+  const nr=bofNr($("bof-nr").value);if(!nr)return msg("m-bof","Geef een artikelnummer (cijfers).",false);
+  const b=e.submitter||e.target.querySelector("button:not([type])");b.disabled=true;
+  try{const r=await bofAdd(nr,$("bof-n").value);msg("m-bof",(r.naam?r.naam+" ("+nr+")":"Artikel "+nr)+": "+r.n+" st op de Bofrost-bestelling."+(r.naam?"":" Omschrijving en prijs worden opgezocht."));
+    $("bof-nr").value="";$("bof-n").value=1;$("bof-nr").focus()}
+  catch(err){msg("m-bof","Bewaren lukte niet. Probeer opnieuw.",false)}b.disabled=false};
+$("bof-done").onclick=async()=>{const b=$("bof-done");
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tik nogmaals: Bofrost-lijst leegmaken";setTimeout(()=>{delete b.dataset.sure;b.textContent="Bestelling doorgegeven: lijst leegmaken"},4000);return}
+  delete b.dataset.sure;b.textContent="Bestelling doorgegeven: lijst leegmaken";b.disabled=true;
+  try{for(const x of S.bof)await db.collection("bofrost").doc(x.id).delete();msg("m-bofl","Bofrost-lijst leeggemaakt. De artikels staan bij Eerder besteld.")}catch(err){msg("m-bofl","Leegmaken lukte niet volledig.",false)}b.disabled=false};
+
 (async()=>{
   const timer=setTimeout(()=>{$("status").textContent="Laden duurt lang. Ben je aangemeld bij Claude?"},10000);
   db=await claude.use("db");
   if(!db){clearTimeout(timer);$("status").textContent="Meld je aan bij Claude om de lijst te zien en aan te vullen.";return}
   const listen=(col,key)=>db.collection(col).onSnapshot(s=>{clearTimeout(timer);$("status").textContent="";S[key]=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{clearTimeout(timer);$("status").textContent="Kan de gegevens niet laden."});
-  listen("items","items");listen("menu","menu");listen("inbox","inbox");listen("recepten","recepten");listen("categorieen","cats");
+  listen("items","items");listen("menu","menu");listen("inbox","inbox");listen("recepten","recepten");listen("categorieen","cats");listen("bofrost","bof");listen("bofrostArt","bofArt");
   db.doc("config/app").onSnapshot(s=>{S.cfg=s.exists?s.data():{};$("fire").hidden=!(mcp&&S.cfg.triggerId)},()=>{});
   // Instellingen (mappen, verbinding) alleen voor eigenaar/bewerkers; de db-regels dwingen dit ook af.
   claude.use("user").then(async u=>{document.body.classList.toggle("is-beheer",!!(u&&await u.canEdit()))});
