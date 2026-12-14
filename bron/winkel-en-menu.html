@@ -1031,7 +1031,10 @@ async function fire(quiet,text){
   if(!mcp)mcp=await claude.use("mcp");
   if(!mcp)return{ok:false,reden:"de koppeling met Claude Code is niet beschikbaar in deze weergave (mcp)"};
   if(!S.cfg.triggerId)return{ok:false,reden:"geen taak-id gevonden"};
-  try{await mcp.callTool("Claude Code Remote","fire_trigger",{trigger_id:S.cfg.triggerId});if(!quiet)msg("m-fire","Claude is gestart, dit duurt enkele minuten.");return{ok:true}}
+  try{await mcp.callTool("Claude Code Remote","fire_trigger",{trigger_id:S.cfg.triggerId});
+    // Markeer wat nu klaarstaat als gestart, zodat andere open apps Claude niet nog eens starten.
+    const nu=Date.now();for(const x of S.inbox)if(x.status==="nieuw")db.collection("inbox").doc(x.id).update({gestartOm:nu}).catch(()=>{});
+    if(!quiet)msg("m-fire","Claude is gestart, dit duurt enkele minuten.");return{ok:true}}
   catch(err){const r=[err&&err.code,err&&err.message].filter(Boolean).join(": ").slice(0,200)||"onbekende fout";console.warn("fire_trigger",err);if(!quiet)msg("m-fire","Starten lukte niet ("+r+"). De opdracht blijft klaarstaan; Claude start zodra de app opnieuw geopend wordt op een toestel met Claude-koppeling.",false);return{ok:false,reden:r}}
 }
 $("fire").onclick=()=>fire(false);
@@ -1127,17 +1130,23 @@ $("bof-done").onclick=async()=>{const b=$("bof-done");
   const timer=setTimeout(()=>{$("status").textContent="Laden duurt lang. Ben je aangemeld bij Claude?"},10000);
   db=await claude.use("db");
   if(!db){clearTimeout(timer);$("status").textContent="Meld je aan bij Claude om de lijst te zien en aan te vullen.";return}
-  const listen=(col,key)=>db.collection(col).onSnapshot(s=>{clearTimeout(timer);$("status").textContent="";S[key]=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{clearTimeout(timer);$("status").textContent="Kan de gegevens niet laden."});
+  const listen=(col,key)=>db.collection(col).onSnapshot(s=>{clearTimeout(timer);$("status").textContent="";S[key]=s.docs.map(d=>({id:d.id,...d.data()}));render();if(key==="inbox")oppikken()},()=>{clearTimeout(timer);$("status").textContent="Kan de gegevens niet laden."});
   listen("items","items");listen("menu","menu");listen("inbox","inbox");listen("recepten","recepten");listen("categorieen","cats");listen("bofrost","bof");listen("bofrostArt","bofArt");
-  db.doc("config/app").onSnapshot(s=>{S.cfg=s.exists?s.data():{};$("fire").hidden=!(mcp&&S.cfg.triggerId)},()=>{});
+  db.doc("config/app").onSnapshot(s=>{S.cfg=s.exists?s.data():{};$("fire").hidden=!(mcp&&S.cfg.triggerId);oppikken()},()=>{});
   // Instellingen (mappen, verbinding) alleen voor eigenaar/bewerkers; de db-regels dwingen dit ook af.
   claude.use("user").then(async u=>{document.body.classList.toggle("is-beheer",!!(u&&await u.canEdit()))});
   claude.use("sample").then(s=>{sample=s});
   claude.use("assets").then(a=>{assets=a;$("v-foto-box").hidden=!a});
-  claude.use("mcp").then(m=>{mcp=m;$("fire").hidden=!(mcp&&S.cfg.triggerId);
-    // Geen uurlijkse taak meer (wens Arsene 14/12): bij openen start de app Claude 1x voor opdrachten die blijven liggen (bv. van de partner zonder Claude-koppeling of een mislukte start).
-    if(mcp)setTimeout(()=>{const oud=S.inbox.filter(x=>x.status==="nieuw"&&Date.now()-(x.at||0)>120000);if(oud.length&&S.cfg.triggerId)fire(true).then(r=>r.ok&&toast("Claude verwerkt "+oud.length+" opdracht(en) die nog klaarstonden."))},4000)});
+  claude.use("mcp").then(m=>{mcp=m;$("fire").hidden=!(mcp&&S.cfg.triggerId);oppikken()});
 })();
+// Geen uurlijkse taak meer (wens Arsene 14/12). Wie geen betaald Claude-account heeft (partner) kan Claude niet starten: elke open app die dat wel kan,
+// start Claude zodra zo'n opdracht 20 s onopgepikt in de inbox staat, en bij openen voor opdrachten die blijven liggen. Mislukte runs: opnieuw na 15 min.
+// shortcut: twee open toestellen van Arsene kunnen tegelijk starten; zelden, de starttaak zet de winkelkar eerst op "bezig".
+let pikT=null;
+function oppikken(){if(!db||!mcp||!S.cfg.triggerId)return;clearTimeout(pikT);const nu=Date.now();
+  const open=S.inbox.filter(x=>x.status==="nieuw"),klaar=open.filter(x=>x.gestartOm?nu-x.gestartOm>900000:nu-(x.at||0)>20000);
+  if(klaar.length){for(const x of klaar)x.gestartOm=nu;fire(true).then(r=>r.ok&&toast("Claude verwerkt "+klaar.length+" opdracht(en) die klaarstonden."))}
+  else if(open.some(x=>!x.gestartOm))pikT=setTimeout(oppikken,21000)}
 
 // Compacte keuzelijst: vervangt de grote native keuzelijst van de gsm (wens Arsene 10/12). De <select> blijft de bron van waarde en change-events.
 {const pk=$("pick"),vd=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value");let cur=null;
