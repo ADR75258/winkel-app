@@ -1032,13 +1032,12 @@ async function fire(quiet,text){
   if(!mcp)return{ok:false,reden:"de koppeling met Claude Code is niet beschikbaar in deze weergave (mcp)"};
   if(!S.cfg.triggerId)return{ok:false,reden:"geen taak-id gevonden"};
   try{await mcp.callTool("Claude Code Remote","fire_trigger",{trigger_id:S.cfg.triggerId});if(!quiet)msg("m-fire","Claude is gestart, dit duurt enkele minuten.");return{ok:true}}
-  catch(err){const r=[err&&err.code,err&&err.message].filter(Boolean).join(": ").slice(0,200)||"onbekende fout";console.warn("fire_trigger",err);if(!quiet)msg("m-fire","Starten lukte niet ("+r+"). Claude verwerkt het bij de volgende geplande ronde.",false);return{ok:false,reden:r}}
+  catch(err){const r=[err&&err.code,err&&err.message].filter(Boolean).join(": ").slice(0,200)||"onbekende fout";console.warn("fire_trigger",err);if(!quiet)msg("m-fire","Starten lukte niet ("+r+"). De opdracht blijft klaarstaan; Claude start zodra de app opnieuw geopend wordt op een toestel met Claude-koppeling.",false);return{ok:false,reden:r}}
 }
 $("fire").onclick=()=>fire(false);
 // Start Claude meteen voor een recept en toon altijd of dat lukte (voorheen stil, zie wens Arsene 8/12).
 async function fireNow(){toast("Claude haalt de ingrediënten op…");const r=await fire(true);
-  const nxt=new Date();nxt.setMinutes(17,0,0);if(nxt<=new Date())nxt.setHours(nxt.getHours()+1);
-  toast(r.ok?"Claude is gestart: de ingrediënten verschijnen binnen enkele minuten.":"Claude kon niet meteen starten ("+r.reden+"). Het recept wordt om "+String(nxt.getHours()).padStart(2,"0")+":17 verwerkt.",!r.ok)}
+  toast(r.ok?"Claude is gestart: de ingrediënten verschijnen binnen enkele minuten.":"Claude kon niet meteen starten ("+r.reden+"). Het recept blijft klaarstaan en wordt verwerkt zodra de app Claude kan starten.",!r.ok)}
 function toast(t,err){const el=$("toast");el.textContent=t;el.className="toast show"+(err?" err":"");clearTimeout(el._t);el._t=setTimeout(()=>el.className="toast",err?9000:5000)}
 // De link opent Collect&Go; tegelijk krijgt Claude de opdracht en wordt Claude meteen gestart.
 $("kar").addEventListener("click",async e=>{if(!db){e.preventDefault();return msg("m-kar","Nog niet verbonden.",false)}
@@ -1048,7 +1047,7 @@ $("kar").addEventListener("click",async e=>{if(!db){e.preventDefault();return ms
   try{const id=uid();await db.collection("inbox").doc(id).set({type:"winkelkar",aantal:open,status:"nieuw",at:Date.now()});
     const f=await fire(true,"WINKELKAR: de knop 'Claude mag de winkelkar vullen' is ingedrukt (inbox "+id+"). Vul nu de Collect&Go-winkelkar.");
     await db.collection("inbox").doc(id).update({gestart:f.ok,reden:f.ok?"":String(f.reden).slice(0,200)});
-    msg("m-kar",f.ok?"Claude is gestart en vult de winkelkar ("+open+" artikels). Je krijgt bericht in de chat zodra je kunt nakijken.":"Claude kon niet meteen gestart worden ("+f.reden+"). De opdracht staat klaar en wordt binnen het uur opgepikt.",f.ok)}
+    msg("m-kar",f.ok?"Claude is gestart en vult de winkelkar ("+open+" artikels). Je krijgt bericht in de chat zodra je kunt nakijken.":"Claude kon niet meteen gestart worden ("+f.reden+"). De opdracht staat klaar en wordt opgepikt zodra de app Claude kan starten.",f.ok)}
   catch(err){msg("m-kar","Doorgeven aan Claude lukte niet. Probeer opnieuw.",false)}});
 $("kar-test").onclick=async()=>{msg("m-kar","Verbinding testen…");if(!mcp)mcp=await claude.use("mcp");
   if(!mcp)return msg("m-kar","Geen koppeling: deze weergave kan Claude niet rechtstreeks starten.",false);
@@ -1135,7 +1134,9 @@ $("bof-done").onclick=async()=>{const b=$("bof-done");
   claude.use("user").then(async u=>{document.body.classList.toggle("is-beheer",!!(u&&await u.canEdit()))});
   claude.use("sample").then(s=>{sample=s});
   claude.use("assets").then(a=>{assets=a;$("v-foto-box").hidden=!a});
-  claude.use("mcp").then(m=>{mcp=m;$("fire").hidden=!(mcp&&S.cfg.triggerId)});
+  claude.use("mcp").then(m=>{mcp=m;$("fire").hidden=!(mcp&&S.cfg.triggerId);
+    // Geen uurlijkse taak meer (wens Arsene 14/12): bij openen start de app Claude 1x voor opdrachten die blijven liggen (bv. van de partner zonder Claude-koppeling of een mislukte start).
+    if(mcp)setTimeout(()=>{const oud=S.inbox.filter(x=>x.status==="nieuw"&&Date.now()-(x.at||0)>120000);if(oud.length&&S.cfg.triggerId)fire(true).then(r=>r.ok&&toast("Claude verwerkt "+oud.length+" opdracht(en) die nog klaarstonden."))},4000)});
 })();
 
 // Compacte keuzelijst: vervangt de grote native keuzelijst van de gsm (wens Arsene 10/12). De <select> blijft de bron van waarde en change-events.
