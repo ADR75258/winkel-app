@@ -379,18 +379,58 @@ nav a[data-v=bofrost]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3
 #e-mom{display:grid;grid-template-columns:repeat(4,1fr)}#e-mom .chip{padding:6px 4px}
 @media(max-width:600px){#days .cell{padding-right:46px!important}#days .addm{top:7px;right:8px;width:32px;height:32px}}
 @media(max-width:480px){#e-mom{grid-template-columns:1fr 1fr}}
+/* Lay-out 4 (14/12, keuze Arsene): schakelaar Plannen/Winkelen bovenaan, subtabs in de zwevende balk */
+.modus{display:flex;gap:2px;padding:4px;margin:4px 0 6px;border-radius:99px;background:light-dark(rgba(118,118,128,.14),rgba(255,255,255,.08));max-width:440px}
+.modus a{flex:1;text-align:center;padding:10px 6px;border-radius:99px;font-weight:700;font-size:15px;color:var(--mut);text-decoration:none}
+.modus a[aria-current]{background:var(--red);color:#fff;box-shadow:0 2px 8px color-mix(in srgb,var(--red) 40%,transparent)}
+body[data-mode=plan] nav a[data-m=winkel],body[data-mode=winkel] nav a[data-m=plan]{display:none}
+nav a .nb{display:inline-block;min-width:16px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;line-height:16px}nav a .nb:empty{display:none}
+header p{display:none}header h1{font-size:24px!important}
+#v-invoer .grid{display:block;max-width:600px}
+/* Plannen: weekraster dag x moment */
+#cal-title small{font-size:14px;font-weight:600;color:var(--mut);margin-left:6px}
+.rast{display:grid;grid-template-columns:46px repeat(4,minmax(0,1fr));gap:4px;align-items:stretch}
+.rast .rh{font-size:11px;font-weight:600;color:var(--mut);text-align:center;text-transform:lowercase}
+.rday{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.rday .wdn{font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase}.rday .dn{font-size:15px;font-weight:700}
+.rday.today .dn{background:var(--red);color:#fff;border-radius:50%;width:26px;height:26px;line-height:26px;text-align:center}
+.rday.past,.slot.past{opacity:.5}
+.slot{min-height:46px;border-radius:10px;background:light-dark(rgba(118,118,128,.1),rgba(255,255,255,.06));display:flex;flex-direction:column;gap:3px;padding:3px}
+.slot.over{outline:2px solid var(--grn);background:color-mix(in srgb,var(--grn) 15%,transparent)}
+.slot .meal{font-size:12px!important;padding:4px 5px!important;line-height:1.2;hyphens:manual!important;overflow-wrap:anywhere}.slot .meal small{display:block;font-size:10px}
+#days .slot .addm{position:relative;top:auto;right:auto;flex:1;width:100%;height:auto;min-height:40px;margin:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:transparent;font-size:18px}
+#days .slot .addm::after{inset:0}
+#days .slot .addm:hover,#days .slot .addm:focus-visible{color:var(--red);border:1.5px dashed var(--red)}
+#days .slot.today .addm{color:color-mix(in srgb,var(--red) 50%,transparent)}
+#days .rday .wdn{display:block!important;margin:0!important;width:auto!important}
+.rs-h{margin:22px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.rstrip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.rs{flex:none;width:104px;scroll-snap-align:start;background:none;border:0;box-shadow:none;padding:0;margin:0;text-align:left;font-size:13px;font-weight:600;color:var(--ink);line-height:1.25}
+.rsi{display:block;height:70px;border-radius:14px;margin-bottom:5px;overflow:hidden;background:color-mix(in srgb,var(--fc) 30%,transparent)}.rsi img{width:100%;height:100%;object-fit:cover}
+.rs-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.rs-acts .chip{text-decoration:none;color:var(--ink)}
+/* Winkelen: groot aantal, gekocht onderaan, knoppen binnen duimbereik */
+.wtop{display:flex;align-items:center;gap:12px;margin:4px 0 6px}.wtop b{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.wtop span{color:var(--mut);font-size:15px;line-height:1.3}.wtop small{display:block;font-size:12px}
+#v-lijst .item{padding-top:12px;padding-bottom:12px}#v-lijst .item .n{font-size:16px!important;font-weight:600}
+#v-lijst .item input{width:30px;height:30px}
+#v-lijst .gdone .item{padding-top:6px;padding-bottom:6px;opacity:.7}#v-lijst .gdone .item .n{font-size:14px!important;font-weight:400}
+.wbar{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:4;margin-top:16px}
+.wbtns{display:flex;gap:8px}.wbtns .ghost{width:52px;flex:none;margin:0;font-size:22px;padding:0;min-height:50px;background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.wbtns .btn{flex:1;margin:0;min-height:50px;display:flex;align-items:center;justify-content:center}
+.wbar .msg:empty{display:none}.wbar .msg{background:var(--card);border-radius:12px;padding:6px 10px;margin-bottom:6px}
 </style>
 </head>
 <body>
 <header>
   <h1>Winkel en menu</h1>
   <p>Boodschappenlijst en weekmenu, samen bijgehouden</p>
+  <div class="modus" role="group" aria-label="Modus"><a href="#menu" data-m="plan">Plannen</a><a href="#lijst" data-m="winkel">Winkelen</a></div>
   <nav>
-    <a href="#invoer" data-v="invoer">Invoer</a>
-    <a href="#lijst" data-v="lijst">Winkellijst</a>
-    <a href="#menu" data-v="menu">Weekmenu</a>
-    <a href="#recepten" data-v="recepten">Recepten</a>
-    <a href="#bofrost" data-v="bofrost">Bofrost</a>
+    <a href="#menu" data-v="menu" data-m="plan">Weekmenu</a>
+    <a href="#recepten" data-v="recepten" data-m="plan">Recepten</a>
+    <a href="#invoer" data-v="invoer" data-m="plan">Inplannen</a>
+    <a href="#lijst" data-v="lijst" data-m="winkel">Colruyt <span class="nb" id="nb-lijst"></span></a>
+    <a href="#bofrost" data-v="bofrost" data-m="winkel">Bofrost <span class="nb" id="nb-bof"></span></a>
   </nav>
 </header>
 <main>
@@ -398,11 +438,6 @@ nav a[data-v=bofrost]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3
 
   <section id="v-invoer">
     <div class="grid">
-      <div class="quick">
-        <button type="button" class="qa" id="open-prod"><span class="qi" aria-hidden="true">＋</span><span class="qt"><b>Producten toevoegen</b><small>bv. 8 tomaten, melk, Griekse yoghurt</small></span><span class="qc" aria-hidden="true">›</span></button>
-        <button type="button" class="qa alt" id="open-schrap"><span class="qi" aria-hidden="true">−</span><span class="qt"><b>Schrappen van de lijst</b><small>bv. 2 bananen, de mango mag weg</small></span><span class="qc" aria-hidden="true">›</span></button>
-        <button type="button" class="qa bof" id="open-bof"><span class="qi" aria-hidden="true">❄</span><span class="qt"><b>Bofrost-artikel</b><small>artikelnummer en aantal, bv. 00709 × 2</small></span><span class="qc" aria-hidden="true">›</span></button>
-      </div>
 
       <form class="card" id="f-rec">
         <h2>Maaltijd inplannen</h2>
@@ -441,8 +476,8 @@ nav a[data-v=bofrost]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3
       <button type="button" id="fire" hidden>Nu verwerken</button>
       <div class="msg" id="m-fire" role="status"></div>
     </div>
+    <div class="wtop"><b id="count">0</b><span>nog te kopen<small>Colruyt Nossegem</small></span></div>
     <div class="bar">
-      <h2 style="flex:1 1 100%;margin:0">Winkellijst <span id="count" class="hint"></span></h2>
       <button type="button" id="wipe">Lijst wissen</button>
       <button type="button" id="clear">Gekochte wissen</button>
     </div>
@@ -450,9 +485,11 @@ nav a[data-v=bofrost]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3
     <div class="card" style="margin-top:22px">
       <h2>Bestellen bij Collect&amp;Go</h2>
       <p class="hint">Lijst klaar? Claude zet alles in je Collect&amp;Go-kar (witte producten en je vaste keuzes eerst) en meldt promo's. Afhaalmoment kiezen en betalen doe je zelf, na nakijken.</p>
-      <a class="btn" id="kar" href="https://www.collectandgo.be/nl/home" target="_blank" rel="noopener">Claude mag de winkelkar vullen</a>
       <button type="button" class="ghost beheer" id="kar-test">Verbinding testen</button>
+    </div>
+    <div class="wbar">
       <div class="msg" id="m-kar" role="status"></div>
+      <div class="wbtns"><button type="button" class="ghost" id="open-prod" aria-label="Producten toevoegen">＋</button><button type="button" class="ghost" id="open-schrap" aria-label="Schrappen van de lijst">−</button><a class="btn" id="kar" href="https://www.collectandgo.be/nl/home" target="_blank" rel="noopener">Claude mag de kar vullen</a></div>
     </div>
   </section>
 
@@ -463,9 +500,12 @@ nav a[data-v=bofrost]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3
       <button type="button" class="ghost" id="now">Vandaag</button>
       <button type="button" class="ghost" id="next" aria-label="Volgende week">›</button>
     </div>
-    <div class="cal" id="days"></div>
-    <div class="legend"><span>Kleur = map van het recept</span><span><i></i>boodschappen op lijst</span><span><i class="g"></i>zonder boodschappen</span><span>+ op een dag = eigen maaltijd, zonder boodschappen.</span><span>Sleep een maaltijd naar een andere dag; staat daar al iets op hetzelfde moment, dan wisselen ze.</span></div>
+    <div class="rast" id="days"></div>
+    <div class="legend"><span>Kleur = map van het recept</span><span><i></i>boodschappen op lijst</span><span><i class="g"></i>zonder boodschappen</span><span>Tik + in een leeg vak om in te plannen. Sleep een maaltijd naar een ander vak; is dat bezet, dan wisselen ze.</span></div>
     <p class="msg" id="m-menu" role="status"></p>
+    <h3 class="rs-h">Recepten · tik om in te plannen</h3>
+    <div class="rstrip" id="rstrip"></div>
+    <div class="rs-acts"><a class="chip" href="#recepten">Alle mappen ›</a><button type="button" class="chip" data-newrec>+ Nieuw recept</button></div>
   </section>
 
   <section id="v-recepten" hidden>
@@ -480,7 +520,7 @@ nav a[data-v=bofrost]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3
 
   <section id="v-bofrost" hidden>
     <div class="card bofcard">
-      <div class="bhead"><h2>Bofrost-bestelling</h2><button type="button" data-bofadd>+ Artikel</button></div>
+      <div class="bhead"><h2>Bofrost-bestelling</h2><button type="button" data-bofadd>+ Artikel</button><button type="button" id="open-bof" hidden></button></div>
       <p class="hint">Geef deze artikelnummers door aan de verkoper aan de deur. Omschrijving en prijs komen van bofrost.be; eigen prijs = websiteprijs − 20%.</p>
       <div class="boft" data-boft></div>
       <button type="button" class="ghost" id="bof-done" hidden>Bestelling doorgegeven: lijst leegmaken</button>
@@ -540,6 +580,7 @@ nav a[data-v=bofrost]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3
         <label id="l-emom">Moment</label><div class="chips" id="e-mom" role="group" aria-labelledby="l-emom"></div>
         <p class="hint">Zonder boodschappen: er komt niets op de winkellijst.</p>
         <button>In het weekmenu zetten</button>
+        <button type="button" class="ghost" id="e-rec">Of kies een vast recept…</button>
         <div class="msg" id="m-eigen" role="status"></div>
       </form></div></dialog>
 <dialog id="dlg-dag" aria-labelledby="dd-t"><div class="dlg-b"><h2 id="dd-t">Kies een dag</h2><div class="ddnav"><button type="button" class="ib" id="dd-prev" aria-label="Week terug">‹</button><span id="dd-r"></span><button type="button" class="ib" id="dd-next" aria-label="Week verder">›</button></div><div class="mini" id="dd-grid"></div><div class="ddl" id="dd-list"></div></div></dialog>
@@ -603,7 +644,10 @@ const today=iso(new Date());
 $("rec-dag").value=today;syncChips();
 
 
-function route(){const v=(location.hash.slice(1)||"invoer");const ok=VIEWS.includes(v)?v:"invoer";
+const PLAN=["menu","recepten","invoer"],laatst={plan:"menu",winkel:"lijst"};
+function route(){const v=location.hash.slice(1);const ok=VIEWS.includes(v)?v:"menu",md=PLAN.includes(ok)?"plan":"winkel";
+  laatst[md]=ok;document.body.dataset.mode=md;
+  document.querySelectorAll(".modus a").forEach(a=>{a.href="#"+laatst[a.dataset.m];a.dataset.m===md?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")});
   for(const k of VIEWS)$("v-"+k).hidden=k!==ok;
   document.querySelectorAll("nav a").forEach(a=>a.dataset.v===ok?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));}
 addEventListener("hashchange",route);route();
@@ -619,10 +663,12 @@ function stepQ(q,d){q=String(q||"").trim();const x=q?qp(q):{n:1,u:""};
 function tagKleur(b){const r=S.recepten.find(x=>x.naam===String(b).split(", ")[0]);return r&&catNames().includes(r.categorie)?' style="--tc:'+esc(catColor(r.categorie))+'"':''}
 function renderList(){
   const it=S.items;
-  $("count").textContent=it.length?"("+it.filter(i=>!i.gekocht).length+" te kopen)":"";
+  const open=it.filter(i=>!i.gekocht).length;$("count").textContent=open;$("nb-lijst").textContent=open||"";
   if(!it.length){$("list").innerHTML='<p class="empty-state">De lijst is leeg.</p>';return}
-  const by={};for(const i of it){const c=CATS.includes(i.categorie)?i.categorie:"Overige";(by[c]??=[]).push(i)}
-  $("list").innerHTML=CATS.filter(c=>by[c]).map(c=>'<div class="catg" style="--hue:'+(CATHUE[c]??-1)+'"><h3 class="cat">'+esc(c)+'</h3>'+by[c].sort((a,b)=>String(a.naam).localeCompare(b.naam)).map(i=>
+  // Gekochte artikels zakken naar een eigen groep onderaan, zodat de lijst in de winkel kort blijft.
+  const by={},done=[];for(const i of it){if(i.gekocht){done.push(i);continue}const c=CATS.includes(i.categorie)?i.categorie:"Overige";(by[c]??=[]).push(i)}
+  const groups=CATS.filter(c=>by[c]).map(c=>[c,by[c],CATHUE[c]??-1]);if(done.length)groups.push(["Gekocht ✓",done,-1]);
+  $("list").innerHTML=groups.map(([c,g,h])=>'<div class="catg'+(c==="Gekocht ✓"?" gdone":"")+'" style="--hue:'+h+'"><h3 class="cat">'+esc(c)+'</h3>'+g.sort((a,b)=>String(a.naam).localeCompare(b.naam)).map(i=>
     '<div class="item'+(i.gekocht?' done':'')+'"><input type="checkbox" data-buy="'+esc(i.id)+'"'+(i.gekocht?' checked':'')+' aria-label="Gekocht: '+esc(i.naam)+'"><span class="n">'+esc(i.naam)+(i.bron?' <span class="tag"'+tagKleur(i.bron)+'>'+esc(i.bron)+'</span>':'')+'</span><span class="stepper"><button type="button" class="st" data-step="-1" data-id="'+esc(i.id)+'" aria-label="Minder '+esc(i.naam)+'"'+(stepQ(i.hoeveelheid,-1)===null?" disabled":"")+'>−</button><span class="q">'+esc(i.hoeveelheid||"1")+'</span><button type="button" class="st" data-step="1" data-id="'+esc(i.id)+'" aria-label="Meer '+esc(i.naam)+'">+</button></span><button type="button" class="x del" data-del="'+esc(i.id)+'" aria-label="Verwijder '+esc(i.naam)+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg></button></div>').join("")+'</div>').join("");
 }
 function renderPending(){
@@ -639,15 +685,22 @@ const mealColor=x=>{const r=mealRec(x);return r&&catNames().includes(r.categorie
 function renderMenu(){
   const m={};for(const x of S.menu)(m[mDate(x)]??=[]).push(x);
   for(const k in m)m[k].sort((a,b)=>MOMENTEN.indexOf(mMom(a))-MOMENTEN.indexOf(mMom(b)));
-  const days=[...Array(14)].map((_,i)=>plus(weekStart,i));
-  const a=parse(days[0]),b=parse(days[13]);
-  $("cal-title").textContent=a.getMonth()===b.getMonth()?MAAND[a.getMonth()]+" "+a.getFullYear():MAAND[a.getMonth()]+" – "+MAAND[b.getMonth()]+" "+b.getFullYear();
-  $("days").innerHTML=["ma","di","wo","do","vr","za","zo"].map(d=>'<div class="wd">'+d+"</div>").join("")+days.map(k=>{const d=parse(k);
-    return '<div class="cell'+(k===today?" today":"")+(k<today?" past":"")+'" data-date="'+k+'"><span class="dn">'+d.getDate()+'</span><span class="wdn" aria-hidden="true">'+DAGEN[d.getDay()]+"</span>"+'<button type="button" class="addm" data-add="'+k+'" aria-label="Eigen maaltijd op '+DAGEN_L[d.getDay()]+" "+d.getDate()+" "+MND[d.getMonth()]+'">+</button>'+
-    (m[k]||[]).map(x=>'<div class="meal'+(x.opLijst?"":" free")+'" style="--mc:'+esc(mealColor(x))+'" data-meal="'+esc(x.id)+'" tabindex="0" role="button" title="'+esc(mMom(x)+": "+(x.maaltijd||"Recept"))+'"><span class="mo">'+MOK[mMom(x)]+"</span>"+esc(x.maaltijd||"Recept")+
-      (x.status==="verwerken"?"<small>wordt verwerkt</small>":"")+(x.personen?"<small>"+esc(x.personen)+" pers.</small>":"")+
-      '<button class="x" data-mdel="'+esc(x.id)+'" aria-label="Verwijder maaltijd">×</button></div>').join("")+"</div>"}).join("");
+  const days=[...Array(7)].map((_,i)=>plus(weekStart,i));
+  const a=parse(days[0]),b=parse(days[6]);
+  $("cal-title").innerHTML="Week "+isoWeek(a)+" <small>"+a.getDate()+(a.getMonth()===b.getMonth()?"":" "+MND[a.getMonth()])+" – "+b.getDate()+" "+MND[b.getMonth()]+"</small>";
+  $("days").innerHTML='<div class="rh"></div>'+MOMENTEN.map(mo=>'<div class="rh">'+MOK[mo]+"</div>").join("")+days.map(k=>{const d=parse(k),cl=(k===today?" today":"")+(k<today?" past":"");
+    return '<div class="rday'+cl+'"><span class="wdn">'+DAGEN[d.getDay()]+'</span><span class="dn">'+d.getDate()+"</span></div>"+MOMENTEN.map(mo=>{const ms=(m[k]||[]).filter(x=>mMom(x)===mo);
+      return '<div class="slot'+cl+'" data-date="'+k+'" data-mom="'+mo+'">'+ms.map(x=>'<div class="meal'+(x.opLijst?"":" free")+'" style="--mc:'+esc(mealColor(x))+'" data-meal="'+esc(x.id)+'" tabindex="0" role="button" title="'+esc(mo+": "+(x.maaltijd||"Recept"))+'">'+esc(x.maaltijd||"Recept")+
+        (x.status==="verwerken"?"<small>wordt verwerkt</small>":"")+"</div>").join("")+
+        (ms.length?"":'<button type="button" class="addm" data-add="'+k+'" data-mom="'+mo+'" aria-label="'+mo+" op "+DAGEN_L[d.getDay()]+" "+d.getDate()+" "+MND[d.getMonth()]+' inplannen">+</button>')+"</div>"}).join("")}).join("");
 }
+const isoWeek=d=>{const t=new Date(d);t.setDate(t.getDate()+3-((t.getDay()+6)%7));const j=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-j)/864e5-3+((j.getDay()+6)%7))/7)};
+// Receptenstrook onder het weekmenu: vaakst geplande eerst.
+function renderStrip(){const n={};for(const x of S.menu){const r=mealRec(x);if(r)n[r.id]=(n[r.id]||0)+1}
+  $("rstrip").innerHTML=[...S.recepten].sort((a,b)=>(n[b.id]||0)-(n[a.id]||0)||String(a.naam).localeCompare(b.naam)).slice(0,14).map(r=>
+    '<button type="button" class="rs" data-rec="'+esc(r.id)+'" style="--fc:'+esc(r.categorie?catColor(r.categorie):"#8a8f88")+'"><span class="rsi">'+(r.foto?'<img src="'+esc(fotoUrl(r.foto))+'" alt="" loading="lazy">':"")+"</span>"+esc(r.naam)+"</button>").join("")||'<p class="hint">Nog geen vaste recepten.</p>'}
+$("rstrip").onclick=e=>{const b=e.target.closest("[data-rec]");if(b)openRecept(b.dataset.rec)};
+document.querySelector("[data-newrec]").onclick=()=>$("new-rec").click();
 $("prev").onclick=()=>{weekStart=plus(weekStart,-7);renderMenu()};
 $("next").onclick=()=>{weekStart=plus(weekStart,7);renderMenu()};
 $("now").onclick=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));weekStart=iso(d);renderMenu()};
@@ -665,26 +718,26 @@ $("days").addEventListener("pointermove",e=>{
   if(!drag.ghost){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;
     drag.ghost=drag.el.cloneNode(true);drag.ghost.classList.add("ghost");drag.ghost.style.setProperty("--w",drag.w+"px");document.body.appendChild(drag.ghost);drag.el.classList.add("lifted")}
   drag.ghost.style.left=(e.clientX-drag.dx)+"px";drag.ghost.style.top=(e.clientY-drag.dy)+"px";
-  document.querySelectorAll(".cell.over").forEach(c=>c.classList.remove("over"));
-  const t=document.elementFromPoint(e.clientX,e.clientY)?.closest(".cell");if(t)t.classList.add("over");
+  document.querySelectorAll(".slot.over").forEach(c=>c.classList.remove("over"));
+  const t=document.elementFromPoint(e.clientX,e.clientY)?.closest(".slot");if(t)t.classList.add("over");
 });
 const endDrag=async e=>{
   if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
-  document.querySelectorAll(".cell.over").forEach(c=>c.classList.remove("over"));
+  document.querySelectorAll(".slot.over").forEach(c=>c.classList.remove("over"));
   if(!d.ghost){if(e.type==="pointerup")openMeal(d.from);return}
   d.ghost.remove();d.el.classList.remove("lifted");
   if(e.type==="pointercancel")return;
-  const to=document.elementFromPoint(e.clientX,e.clientY)?.closest(".cell")?.dataset.date;
-  if(to)await moveMeal(d.from,to);
+  const to=document.elementFromPoint(e.clientX,e.clientY)?.closest(".slot");
+  if(to)await moveMeal(d.from,to.dataset.date,to.dataset.mom);
 };
 $("days").addEventListener("pointerup",endDrag);$("days").addEventListener("pointercancel",endDrag);
 
-async function moveMeal(id,to){
-  const A=S.menu.find(x=>x.id===id);if(!A)return;const from=mDate(A);if(from===to)return;
-  const B=S.menu.find(x=>x.id!==id&&mDate(x)===to&&mMom(x)===mMom(A));
+async function moveMeal(id,to,mom){
+  const A=S.menu.find(x=>x.id===id);if(!A)return;const from=mDate(A),fm=mMom(A);mom=mom||fm;if(from===to&&fm===mom)return;
+  const B=S.menu.find(x=>x.id!==id&&mDate(x)===to&&mMom(x)===mom);
   try{
-    await db.collection("menu").doc(A.id).update({datum:to});
-    if(B)await db.collection("menu").doc(B.id).update({datum:from});
+    await db.collection("menu").doc(A.id).update({datum:to,moment:mom});
+    if(B)await db.collection("menu").doc(B.id).update({datum:from,moment:fm});
     const f=parse(from),t=parse(to);
     msg("m-menu",(A.maaltijd||"Recept")+" staat nu op "+DAGEN[t.getDay()]+" "+t.getDate()+"/"+(t.getMonth()+1)+(B?", "+(B.maaltijd||"Recept")+" op "+DAGEN[f.getDay()]+" "+f.getDate()+"/"+(f.getMonth()+1):"")+".");
   }catch(err){msg("m-menu","Verplaatsen lukte niet. Probeer opnieuw.",false)}
@@ -740,7 +793,7 @@ $("new-cat").onclick=()=>catDialog(null);
 const dlgNew=$("dlg-new");$("new-x").onclick=()=>dlgNew.close();dlgNew.addEventListener("click",e=>{if(e.target===dlgNew)dlgNew.close()});
 $("new-rec").onclick=()=>{$("v-foto").value="";$("v-foto-n").textContent="";$("v-cat").innerHTML=catOpts(openFolder&&openFolder!==NONE?openFolder:catNames()[0]);msg("m-vast","");dlgNew.showModal();$("v-naam").focus()};
 $("rlist").addEventListener("click",e=>{const f=e.target.closest("[data-folder]");if(f){openFolder=f.dataset.folder;renderRecepten();scrollTo(0,0)}});
-const render=()=>{renderList();renderPending();renderMenu();renderRecepten();fillRecSel();renderBof()};render();
+const render=()=>{renderList();renderPending();renderMenu();renderStrip();renderRecepten();fillRecSel();renderBof()};render();
 
 // Detailvenster
 const dlg=$("dlg");$("dlg-x").onclick=()=>dlg.close();
@@ -831,9 +884,11 @@ $("rlist").addEventListener("click",async e=>{const d=e.target.closest("[data-rd
 let eDag=null,eMom="Avondmaal";
 const eChips=()=>{$("e-mom").innerHTML=MOMENTEN.map(m=>'<button type="button" class="chip'+(m===eMom?" on":"")+'" data-emom="'+m+'" aria-pressed="'+(m===eMom)+'">'+m+"</button>").join("")};
 $("days").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;eDag=b.dataset.add;const x=parse(eDag);
-  const vrij=m=>!S.menu.some(y=>mDate(y)===eDag&&mMom(y)===m);eMom=vrij("Avondmaal")?"Avondmaal":MOMENTEN.find(vrij)||"Avondmaal";
+  const vrij=m=>!S.menu.some(y=>mDate(y)===eDag&&mMom(y)===m);eMom=b.dataset.mom||(vrij("Avondmaal")?"Avondmaal":MOMENTEN.find(vrij)||"Avondmaal");
   $("e-dag").textContent=(eDag===today?"Vandaag, ":"")+DAGEN_L[x.getDay()]+" "+x.getDate()+" "+MND[x.getMonth()];
   $("e-naam").value="";$("m-eigen").textContent="";eChips();$("dlg-eigen").showModal();setTimeout(()=>$("e-naam").focus(),50)});
+$("e-rec").onclick=()=>{$("dlg-eigen").close();location.hash="#invoer";const rad=document.querySelector("input[name=bron][value=recept]");rad.checked=true;rad.dispatchEvent(new Event("change"));
+  $("rec-dag").value=eDag;$("rec-mom").value=eMom;syncChips();scrollTo(0,0)};
 $("e-mom").onclick=e=>{const b=e.target.closest("[data-emom]");if(b){eMom=b.dataset.emom;eChips()}};
 $("dlg-eigen").addEventListener("click",e=>{if(e.target===$("dlg-eigen")||e.target.closest("[data-close]"))$("dlg-eigen").close()});
 $("f-eigen").onsubmit=async e=>{e.preventDefault();if(!db)return msg("m-eigen","Nog niet verbonden.",false);
@@ -1100,7 +1155,7 @@ function bofTable(){const L=[...S.bof].sort((a,b)=>(a.at||0)-(b.at||0));
     return '<div class="brow"><span class="bnr">'+esc(b.nr)+'</span><span class="bom">'+om+'</span><span class="stepper"><button type="button" class="st" data-bstep="-1" data-id="'+esc(b.id)+'" aria-label="Minder"'+(n<=1?" disabled":"")+'>−</button><span class="q">'+n+' st</span><button type="button" class="st" data-bstep="1" data-id="'+esc(b.id)+'" aria-label="Meer">+</button></span><span class="bpe"><span class="bp">'+(p!=null?eur(p):"–")+'</span><span class="be">'+(p!=null?eur(p*(1-BOF_KORTING)):"–")+'</span></span><button type="button" class="x" data-bdel="'+esc(b.id)+'" aria-label="Verwijder '+esc(b.nr)+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg></button></div>'}).join("");
   return '<div class="brow bh"><span>Nr</span><span>Omschrijving</span><span>Aantal</span><span class="bp">Prijs/st</span><span class="be">Eigen/st</span><span></span></div>'+rows+
     '<div class="btot"><span>Totaal website '+eur(tw)+'</span><span>Eigen prijs <b>'+eur(te)+'</b></span></div>'+(open?'<p class="hint" style="text-align:right;margin:4px 0 0">Nog niet alle prijzen gekend.</p>':"")}
-function renderBof(){const h=bofTable();document.querySelectorAll("[data-boft]").forEach(e=>e.innerHTML=h);$("bof-done").hidden=!S.bof.length;
+function renderBof(){$("nb-bof").textContent=S.bof.length||"";const h=bofTable();document.querySelectorAll("[data-boft]").forEach(e=>e.innerHTML=h);$("bof-done").hidden=!S.bof.length;
   const on=new Set(S.bof.map(b=>b.nr)),H=S.bofArt.filter(a=>!on.has(a.nr||a.id)).sort((a,b)=>String(a.omschrijving).localeCompare(b.omschrijving));
   $("bof-hist-c").hidden=!H.length;
   $("bof-hist").innerHTML=H.map(a=>'<div class="bhist"><span class="bnr" style="font-family:ui-monospace,monospace;font-weight:700">'+esc(a.nr||a.id)+'</span><span class="bom">'+esc(a.omschrijving)+(a.inhoud?' <span class="hint">'+esc(a.inhoud)+'</span>':"")+'</span><span class="hint" style="margin:0">'+eur(a.prijs)+'</span><button type="button" data-badd="'+esc(a.nr||a.id)+'" aria-label="Opnieuw bestellen">+</button></div>').join("")}
