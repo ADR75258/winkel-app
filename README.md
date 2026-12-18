@@ -16,3 +16,4 @@ Open de GitHub Pages-link van deze repo en:
 - `icons/`: logo (SVG) en app-iconen
 - `logo-voorstellen/`: de 5 logovoorstellen
 - `bron/winkel-en-menu.html`: broncode van de Claude-app (draait alleen binnen Claude)
+- `CLAUDE.md`: uitleg voor Claude Code (hoe de app werkt en hoe je een wijziging uitrolt)
