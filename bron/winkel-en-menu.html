@@ -6,7 +6,7 @@
 <title>Winkel en menu</title>
 <meta name="claude:search" content="Een gedeelde app voor de wekelijkse boodschappenlijst en het weekmenu. Je typt losse producten, plakt een receptlink met het aantal personen, plant maaltijden op een dag en schrapt artikels in gewone taal. De lijst staat per categorie, met een Excel-download. Het weekmenu is een kalender waarin je maaltijden versleept, en vaste recepten staan per categorie klaar om in te plannen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: huiselijk en praktisch, een keukenapp die je met één duim gebruikt
    IDEA: het briefje op de koelkast: invoer, lijst, menu
@@ -418,6 +418,31 @@ header p{display:none}header h1{font-size:24px!important}
 .wbtns{display:flex;gap:8px}.wbtns .ghost{width:52px;flex:none;margin:0;font-size:22px;padding:0;min-height:50px;background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .wbtns .btn{flex:1;margin:0;min-height:50px;display:flex;align-items:center;justify-content:center}
 .wbar .msg:empty{display:none}.wbar .msg{background:var(--card);border-radius:12px;padding:6px 10px;margin-bottom:6px}
+/* Android Auto-stijl (16/12, keuze Arsene): effen tonale vlakken, grote ronde vormen, pilknoppen, zwevende balk, Roboto Flex. Enkel stijl. */
+:root{--bg:light-dark(#eef3f1,#111513);--card:light-dark(#ffffff,#1d2220);--ink:light-dark(#171d1b,#e8ece9);--mut:light-dark(#4f5a56,#b3bdb8);--line:light-dark(#dbe4e0,#2e3532);--red:light-dark(#006b5e,#7fd8c6);--grn:light-dark(#006b5e,#7fd8c6);--chip:light-dark(#e3ece8,#2b3230);--onp:light-dark(#ffffff,#00382f);--pc:light-dark(#c4ece3,#1f5047);--onpc:light-dark(#00201b,#d9f3ec);--s2:light-dark(#f3f7f5,#2b3230)}
+body,h1,h2,h3,button,nav a,.cat,.seg span,.folder,.folder small,.rcard,.rcard small,a.btn,input,textarea,select,details.card summary,.wd,.cell .dn,.meal .mo,.modus a,.wtop b{font-family:"Roboto Flex",Roboto,system-ui,sans-serif!important}
+h1,h2,h3{letter-spacing:0;font-weight:700}
+body{background:var(--bg)!important}
+.card,.pending,.acts,.cell,.rcard,#list{background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important}
+.card,.pending,#list{border-radius:32px!important}
+.item{background:var(--s2)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important;border-radius:22px!important}
+.rcard{border-radius:24px!important;border-left:6px solid var(--fc,var(--grn))!important}
+button,a.btn{border-radius:99px;box-shadow:none;color:var(--onp)}
+button.ghost,button.x,button.danger{box-shadow:none!important}
+.seg input:checked+span,.chip.on,.mini button.on,.addi .ib,.qa .qi,.racts .ib.sure,.modus a[aria-current],nav a .nb,.rday.today .dn,.cell.today .dn{color:var(--onp)!important}
+.chip.on,.seg input:checked+span,.modus a[aria-current]{box-shadow:none!important}
+.chip,.pick,.num,.stepper,.mini button{border-radius:99px}
+input:not([type=checkbox]):not([type=radio]),textarea,select,.pick{background:var(--s2)!important;border:0!important;border-radius:20px!important}
+.seg,.modus{background:var(--chip)!important;border-radius:99px!important}
+nav{background:light-dark(#ffffff,#1d2220)!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:36px!important;box-shadow:0 6px 24px light-dark(rgba(0,40,30,.14),rgba(0,0,0,.45))!important}
+nav a{border-radius:22px!important}
+nav a[aria-current=page]{background:var(--pc)!important;color:var(--onpc)!important}
+dialog{background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;border-radius:32px!important}
+dialog::backdrop{background:rgba(0,0,0,.5);backdrop-filter:none}
+.slot{background:var(--chip)!important;border-radius:16px!important}
+.wbtns .ghost{background:var(--pc)!important;color:var(--onpc)!important;box-shadow:0 4px 16px rgba(0,0,0,.25)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.wbar .msg{background:var(--card)!important}
+button.ghost{background:var(--chip)!important;color:var(--ink)!important;border:0!important}
 </style>
 </head>
 <body>
