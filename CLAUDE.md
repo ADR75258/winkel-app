@@ -25,5 +25,8 @@ Wie rechtstreeks in de artifact wijzigt, zet daarna de nieuwe versie terug in `b
 - Huismerken eerst (Everyday, Boni). Stuks altijd in hele aantallen.
 - Recepten nooit automatisch wissen.
 - Claude betaalt nooit, plaatst nooit een bestelling en kiest geen afhaalmoment zonder bevestiging.
+- Voortgang van de kar: de starttaak schrijft in het inbox-doc (type `winkelkar`) `gedaan`, `bezigMet`, `meldingen` en `resultaat`; het scherm "Nakijken" toont die. Zonder die velden toont de app geen cijfers, nooit verzinnen.
+- Toevoegen en schrappen gebeurt in één venster (`leesBalk`, elke regel telt apart); een geschrapt artikel blijft 15 s staan met "Ongedaan maken".
+- Zelfde gerecht op opeenvolgende dagen = één blok in het weekmenu (`reeks`); ingrediënten tellen één keer, verdeeld over de dagen in `aandeel`.
 - Op Android: compacte eigen keuzelijsten, geen native selects.
 - Huidige stijl: Android Auto-stijl (CSS-laag achteraan de style, Roboto Flex), munt/glas, donkere modus.

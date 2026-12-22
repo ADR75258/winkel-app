@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Winkel en menu</title>
-<meta name="claude:search" content="Een gedeelde app voor de wekelijkse boodschappenlijst en het weekmenu. Je typt losse producten, plakt een receptlink met het aantal personen, plant maaltijden op een dag en schrapt artikels in gewone taal. De lijst staat per categorie, met een Excel-download. Het weekmenu is een kalender waarin je maaltijden versleept, en vaste recepten staan per categorie klaar om in te plannen.">
+<meta name="claude:search" content="Een gedeelde app voor de wekelijkse boodschappenlijst en het weekmenu. Je voegt producten toe of schrapt ze in gewone taal in één venster. De lijst staat per afdeling, met één lijn per artikel. Vóór Claude de Collect&amp;Go-kar vult, kijk je na wat nog geen hoeveelheid heeft, en daarna volg je de voortgang. In het weekmenu vul je lege avonden met één tik, en recepten zoek je op naam of map en plan je op één of meer dagen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap" rel="stylesheet">
 <style>
@@ -62,16 +62,12 @@ button:disabled{opacity:.5}
 .meal .x{position:absolute;top:0;right:0;min-height:32px;padding:2px 6px;font-size:16px}
 .meal.ghost{position:fixed;z-index:9;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:.95;width:var(--w)}
 .meal.lifted{opacity:.3}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:10px}
-.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;border-left:4px solid var(--mut);background:color-mix(in srgb,var(--mut) 20%,var(--bg))}.legend i.g{border-left-style:dashed;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mut) 20%,var(--bg)) 0 3px,transparent 3px 6px)}
 @media(max-width:600px){.meal .mo{font-size:10px}.cell{min-height:96px;padding:2px}.meal{font-size:13px;padding:4px 3px 4px 5px}.meal small,.meal .x{display:none}.cell .dn{font-size:13px;width:26px;height:26px;line-height:26px}}
 .tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--chip);border:1px solid var(--line);color:var(--mut);margin:4px 6px 0 0}
 .tag.wait{border-color:var(--red);color:var(--red)}
 .day.today .d{color:var(--red)}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .bar button{margin-top:0}
-.pending{background:var(--card);border-left:4px solid var(--red);border-radius:10px;padding:12px 14px;margin-bottom:16px}
-.pending ul{margin:6px 0 0;padding-left:20px;font-size:14px}
 .empty-state{color:var(--mut);padding:30px 0;text-align:center}
 #status{font-size:14px;color:var(--mut);margin-bottom:12px}
 dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:88vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -82,21 +78,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .ing{list-style:none;padding:0;margin:8px 0}.ing li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.ing li span{flex:1}.ing li b{font-weight:400;color:var(--mut);white-space:nowrap}
 .acts{background:var(--card);border-radius:12px;padding:12px 14px;margin-top:14px}
 .rhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.rhead h2{flex:1}.rhead button{margin:0}
-.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,170px),1fr));gap:22px 14px;margin-top:22px}
-.folder{position:relative;margin:0;text-align:left;min-height:96px;padding:14px;border-radius:0 12px 12px 12px;background:var(--fc);color:#fff;font:700 17px Outfit,sans-serif;box-shadow:inset 0 -14px 24px rgba(0,0,0,.12)}
-.folder::before{content:"";position:absolute;left:0;top:-12px;width:46%;height:14px;background:var(--fc);border-radius:10px 10px 0 0;filter:brightness(.85)}
-.folder small{display:block;font:400 13px Inter,sans-serif;opacity:.9;margin-top:4px}
-.folder.none{--fc:#8a8f88}
-.fbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 14px;padding:12px 14px;border-radius:12px;background:var(--fc);color:#fff}
-.fbar h2{flex:1;color:#fff}.fbar button{margin:0;background:rgba(255,255,255,.2);color:#fff}
 .sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.sw label{margin:0}.sw input{position:absolute;opacity:0;width:1px}
 .sw span{display:block;width:40px;height:40px;border-radius:50%;background:var(--c);border:3px solid transparent;cursor:pointer}
 .sw input:checked+span{border-color:var(--ink)}.sw input:focus-visible+span{outline:3px solid var(--grn)}
 .choice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.choice b{flex:1 1 140px;font-weight:600}
 .choice label{display:flex;gap:6px;align-items:center;margin:0;font-weight:400;min-height:40px}.choice input{width:20px;height:20px;accent-color:var(--red)}
-.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
-.rcard{text-align:left;margin:0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--fc,var(--grn));font:600 16px Outfit,sans-serif;padding:12px 14px}
-.rcard small{display:block;font:400 13px Inter,sans-serif;color:var(--mut);margin-top:2px}
 details.card summary{font:700 19px Outfit,sans-serif;cursor:pointer;min-height:32px}
 @media(max-width:600px){nav a{font-size:14px;padding:12px 2px}}
 .col{display:grid;gap:16px;align-content:start}
@@ -106,8 +92,6 @@ details.card summary{font:700 19px Outfit,sans-serif;cursor:pointer;min-height:3
 .seg input:checked+span{background:var(--red);color:#fff}.seg input:focus-visible+span{outline:3px solid var(--grn);outline-offset:-3px}
 .photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block;background:var(--card)}
 .dlg-b .photo{margin:6px 0 12px}
-.rcard img{width:calc(100% + 28px);margin:-12px -14px 8px;aspect-ratio:16/10;object-fit:cover;display:block;border-radius:0 8px 0 0}
-.rcard{overflow:hidden}
 .filebtn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border:1px dashed var(--line);border-radius:10px;cursor:pointer;margin-top:8px;font-weight:600}
 .filebtn input{position:absolute;opacity:0;width:1px}
 a.btn{display:inline-flex;align-items:center;font:600 16px Outfit,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;margin-top:12px}
@@ -136,7 +120,7 @@ nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));tran
 nav a{color:var(--mut);font-size:11px;font-weight:600;padding:6px 2px;border-radius:24px;opacity:1}
 nav a[aria-current=page]{background:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.14));color:var(--red);box-shadow:0 2px 8px rgba(0,0,0,.08)}
 main{padding:8px 16px 120px}
-.card,.pending,.acts{border-radius:24px;padding:18px;background:var(--card);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border:1px solid light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));box-shadow:0 6px 24px rgba(0,0,0,.06)}
+.card,.acts{border-radius:24px;padding:18px;background:var(--card);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border:1px solid light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));box-shadow:0 6px 24px rgba(0,0,0,.06)}
 .card h2{font-weight:700}
 button,a.btn{border-radius:99px;padding:10px 22px;font-weight:600}
 button.ghost{background:var(--chip);border:1px solid var(--line);color:var(--ink)}
@@ -148,8 +132,6 @@ input,textarea,select{background:var(--chip);border:1px solid var(--line);border
 .cell{border:0;border-radius:16px;background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .meal{border-radius:10px;border-left:0;background:color-mix(in srgb,var(--mc) 26%,transparent)}
 .meal.free{border:1.5px dashed var(--mc)}
-.folder{border-radius:0 20px 20px 20px;box-shadow:0 8px 20px color-mix(in srgb,var(--fc) 35%,transparent)}
-.rcard{border-radius:18px;border:1px solid var(--line);border-left:6px solid var(--fc,var(--grn));background:var(--card)}
 dialog{border-radius:28px;background:light-dark(rgba(255,255,255,.92),rgba(30,32,40,.92));backdrop-filter:blur(30px)}
 .stepper{display:flex;align-items:center;gap:2px;background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:2px;flex:none}
 .stepper .q{min-width:56px;text-align:center;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -169,7 +151,6 @@ button.danger{width:100%;margin-top:18px;background:color-mix(in srgb,var(--red)
 .chip{margin:0;flex:none;min-height:44px;padding:6px 14px;border-radius:14px;background:var(--chip);color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:15px;line-height:1.15;box-shadow:none}
 .chip small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
 .chip.on{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 2px 8px color-mix(in srgb,var(--red) 35%,transparent)}.chip.on small{color:rgba(255,255,255,.85)}
-#c-mom{display:grid;grid-template-columns:repeat(4,1fr)}#c-keer .chip{flex:1 1 0;padding:6px 4px}#c-mom .chip{padding:6px 4px}
 @media(max-width:480px){#c-mom{grid-template-columns:1fr 1fr}}
 .datepick{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
 .num{display:flex;align-items:center;gap:4px;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:3px}
@@ -177,7 +158,6 @@ button.danger{width:100%;margin-top:18px;background:color-mix(in srgb,var(--red)
 .num .st{width:40px;min-height:40px}
 .row.two>div{flex:1 1 140px}
 button.wide{width:100%;min-height:52px;font-size:17px;margin-top:16px}
-#f-rec label{margin-top:14px}
 .pick{width:100%;margin:0;display:flex;align-items:center;gap:6px;justify-content:flex-start;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:14px;min-height:52px;padding:10px 16px;font-weight:400;font-size:17px;box-shadow:none}
 .pick b{font-weight:700;text-transform:capitalize}.pick span{margin-left:auto;font-size:20px}
 #dlg-dag{width:min(400px,94vw)}
@@ -198,8 +178,7 @@ button.wide{width:100%;min-height:52px;font-size:17px;margin-top:16px}
 /* Kleur "munt" (Arsene 8/12): licht = munt minimal; donker = zachte leisteen met muntgloed, extra glazig */
 :root{--bg:light-dark(#fafafa,#1b2328);--card:light-dark(rgba(255,255,255,.62),rgba(255,255,255,.07));--ink:light-dark(#1d1d1f,#eef3f2);--mut:light-dark(#6e6e73,#a3b1b0);--line:light-dark(rgba(60,60,67,.12),rgba(255,255,255,.12));--red:light-dark(#159a8c,#3cc9b6);--grn:light-dark(#159a8c,#3cc9b6);--chip:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.09))}
 body{background:radial-gradient(60vmax 60vmax at 0% 0%,light-dark(#e0f2ef,#2c4a4a),transparent 60%),radial-gradient(55vmax 55vmax at 100% 30%,light-dark(#f1f1f3,#2e3a52),transparent 60%),radial-gradient(50vmax 50vmax at 30% 100%,light-dark(#eaf4f1,#3a3550),transparent 60%),var(--bg)!important;background-attachment:fixed}
-.card,.pending,.acts,.item,.cell,.rcard,#list{background:var(--card)!important;backdrop-filter:blur(28px) saturate(1.8)!important;-webkit-backdrop-filter:blur(28px) saturate(1.8)!important;border:1px solid light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14))!important;box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.12)),0 8px 28px light-dark(rgba(20,60,60,.08),rgba(0,0,0,.25))!important}
-.rcard{border-left:6px solid var(--fc,var(--grn))!important}
+.card,.acts,.item,.cell,.rcard,#list{background:var(--card)!important;backdrop-filter:blur(28px) saturate(1.8)!important;-webkit-backdrop-filter:blur(28px) saturate(1.8)!important;border:1px solid light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14))!important;box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.12)),0 8px 28px light-dark(rgba(20,60,60,.08),rgba(0,0,0,.25))!important}
 nav{background:light-dark(rgba(255,255,255,.55),rgba(40,52,58,.45))!important;border:1px solid light-dark(rgba(255,255,255,.85),rgba(255,255,255,.16))!important;backdrop-filter:blur(30px) saturate(1.9)!important;-webkit-backdrop-filter:blur(30px) saturate(1.9)!important}
 nav a[aria-current=page]{background:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16))!important}
 dialog{background:light-dark(rgba(255,255,255,.82),rgba(36,46,52,.78))!important;backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8);border:1px solid light-dark(rgba(255,255,255,.9),rgba(255,255,255,.14))}
@@ -215,38 +194,16 @@ label{font-size:13px}.hint,.msg,.tag,.item .q,.stepper .q,.ddl li,#status{font-s
 .seg span{font-size:13px}.rcard,.folder{font-size:15px}.rcard small,.folder small,.chip small{font-size:11px}.meal{font-size:12px}nav a{font-size:10px}}
 body:not(.is-beheer) .beheer{display:none!important}
 .ib{margin:0;min-height:40px;width:40px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:20px}
-.fbar{gap:6px;padding:8px 10px;border-radius:18px}.fbar h2{font-size:20px;margin-left:4px}
 @media(max-width:600px){.rhead h2{flex:1 0 100%}.rhead button{flex:1}
-.rcard{padding:12px 14px}#r-hint{font-size:13px}}
+}
 #dlg-b .acts{margin-top:12px}
 .ing.ed li{align-items:center;gap:6px;padding:6px 0}.ing.ed li>span:first-child{flex:1}
 .ing.ed li.nb>span:first-child{color:var(--mut);text-decoration:line-through}
 .ing.ed .ib{width:36px;min-height:36px;font-size:16px;background:transparent;color:var(--mut);border:0}
 .ing.ed .kb[aria-pressed=false]{opacity:.35;filter:grayscale(1)}.ing.ed .kb[aria-pressed=true]{background:color-mix(in srgb,var(--grn) 18%,transparent)}
 .addi{display:flex;gap:6px;margin-top:8px}.addi input{flex:1}.addi .ib{background:var(--red);color:#fff;width:44px;min-height:44px}
-.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-column:1/-1}
-.qa{margin:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:16px;font-size:15px;font-weight:600}
-.qa span{font-size:18px;line-height:1}
 .pop{width:min(520px,94vw)}.pop textarea{min-height:110px}.pop h2{font-size:20px}
-#v-invoer button:not(.st):not(.x),.pop button:not(.x){font-size:15px;font-weight:600}
-#v-invoer .chip{font-size:14px;font-weight:500;min-height:42px}#v-invoer .seg span{font-size:13px;font-weight:500}
-#v-invoer button.wide{min-height:48px;font-size:16px}#v-invoer .card h2{font-size:20px}
-#v-invoer .pick{font-size:15px}
-.quick{grid-template-columns:1fr!important;gap:10px}
-.qa{justify-content:flex-start!important;text-align:left;gap:14px!important;min-height:76px!important;padding:14px 16px!important;border-radius:20px!important;background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
-.qa .qi{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:24px!important;background:var(--red);color:#fff}
-.qa.alt .qi{background:light-dark(#8e8e93,#5b6b70)}
-.qa .qt{flex:1;display:flex;flex-direction:column;gap:2px}.qa .qt b{font-size:16px;font-weight:600}.qa .qt small{font-size:13px;font-weight:400;color:var(--mut)}
-.qa .qc{font-size:26px!important;color:var(--mut)}
-.pop textarea{min-height:170px!important;font-size:16px!important}
 .pop form>button:not(.x){width:100%;min-height:50px;font-size:16px!important}
-/* Winkellijst: tekst 2 punten kleiner (wens Arsene 8/12) */
-#v-lijst .item .n{font-size:14px}#v-lijst .item .q,#v-lijst .stepper .q{font-size:12px}#v-lijst .tag{font-size:11px}
-#v-lijst .cat{font-size:15px}#v-lijst .bar h2{font-size:20px}#v-lijst .hint,#v-lijst .msg,#v-lijst .pending{font-size:12px}
-#v-lijst .card h2{font-size:18px}#v-lijst button:not(.st):not(.x),#v-lijst a.btn{font-size:14px}
-@media(max-width:600px){#v-lijst .item .n{font-size:13px}#v-lijst .item .q,#v-lijst .stepper .q{font-size:11px}#v-lijst .tag{font-size:10px}
-#v-lijst .cat{font-size:14px}#v-lijst .bar h2{font-size:19px}#v-lijst .hint,#v-lijst .msg,#v-lijst .pending{font-size:11px}
-#v-lijst .card h2{font-size:17px}#v-lijst button:not(.st):not(.x),#v-lijst a.btn{font-size:13px}}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);width:min(440px,calc(100% - 28px));padding:12px 16px;border-radius:16px;background:light-dark(rgba(255,255,255,.92),rgba(40,52,58,.92));color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.25);backdrop-filter:blur(20px);font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
 .toast.show{opacity:1;transform:translate(-50%,0)}.toast.err{border-color:#ff8a7d}
 [hidden]{display:none!important}
@@ -268,11 +225,6 @@ a{color:var(--red)}
 .mapkeuze button{margin:0;min-height:26px;padding:3px 10px;font-size:12px;font-weight:600;border-radius:99px;background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;display:inline-flex;align-items:center;gap:6px}
 .mapkeuze button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--fc,#8a8f88)}
 .mapkeuze button[aria-current]{background:color-mix(in srgb,var(--fc,#8a8f88) 25%,transparent);border-color:var(--fc,#8a8f88)}
-.rwrap{position:relative}.rwrap .rcard{width:100%;padding-right:78px!important}
-.racts{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;gap:2px}
-.racts .ib,.rtitle .ib{width:34px;min-height:34px;background:transparent;color:var(--mut);border:0;box-shadow:none}
-.racts .ib.sure{background:var(--red);color:#fff}
-.rwrap:has(img) .racts{top:auto;bottom:10px;transform:none}
 .rtitle{display:flex;align-items:center;gap:4px;padding-right:44px}.rtitle h2{margin:0;padding-right:0!important}.rtitle input{flex:1;font-size:18px;font-weight:700;margin:0}
 /* UI/UX-review 10/12: leesbaarheid, raakvlakken, weekmenu als lijst op gsm */
 .wdn{display:none}
@@ -347,7 +299,6 @@ header{max-width:1100px;margin:0 auto;padding-left:20px!important;padding-right:
 #v-lijst>.card:last-of-type{border-color:color-mix(in srgb,#3cc9b6 45%,transparent)!important;background:linear-gradient(160deg,color-mix(in srgb,#3cc9b6 16%,transparent),transparent 70%),var(--card)!important}
 /* Bofrost (13/12): aparte leverancier, artikelnummers aan de deur */
 nav a[data-v=bofrost]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.5 10.6l3.6-1.2-.6-3.6M20.5 13.4l-3.6 1.2.6 3.6M3.5 13.4l3.6 1.2-.6 3.6M20.5 10.6l-3.6-1.2.6-3.6%27/%3E%3C/svg%3E")}
-.qa.bof .qi{background:#3a8fd6;font-size:22px!important}
 .bhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bhead h2{flex:1}.bhead h2 .hint{font-size:13px;font-weight:400;margin:0 0 0 6px}.bhead button{margin:0}
 .bofcard{border-color:color-mix(in srgb,#3a8fd6 40%,transparent)!important}
 .boft{margin-top:10px}
@@ -372,10 +323,6 @@ nav a[data-v=bofrost]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3
 }
 @media(min-width:601px){.brow .bpe{display:contents}}
 /* Eigen maaltijd in het weekmenu (13/12): + per dag */
-#days .cell{position:relative}
-#days .addm{grid-column:auto;margin:0;position:absolute;top:6px;right:6px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;background:var(--chip);border:1px solid var(--line);color:var(--mut);font-size:18px;font-weight:600;line-height:1;box-shadow:none;display:flex;align-items:center;justify-content:center}
-#days .addm:hover,#days .addm:focus-visible{color:var(--ink);border-color:var(--red)}
-#days .addm::after{content:"";position:absolute;inset:-8px}
 #e-mom{display:grid;grid-template-columns:repeat(4,1fr)}#e-mom .chip{padding:6px 4px}
 @media(max-width:600px){#days .cell{padding-right:46px!important}#days .addm{top:7px;right:8px;width:32px;height:32px}}
 @media(max-width:480px){#e-mom{grid-template-columns:1fr 1fr}}
@@ -386,7 +333,6 @@ nav a[data-v=bofrost]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3
 body[data-mode=plan] nav a[data-m=winkel],body[data-mode=winkel] nav a[data-m=plan]{display:none}
 nav a .nb{display:inline-block;min-width:16px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;line-height:16px}nav a .nb:empty{display:none}
 header p{display:none}header h1{font-size:24px!important}
-#v-invoer .grid{display:block;max-width:600px}
 /* Plannen: weekraster dag x moment */
 #cal-title small{font-size:14px;font-weight:600;color:var(--mut);margin-left:6px}
 .rast{display:grid;grid-template-columns:46px repeat(4,minmax(0,1fr));gap:4px;align-items:stretch}
@@ -397,36 +343,14 @@ header p{display:none}header h1{font-size:24px!important}
 .rday.past,.slot.past{opacity:.5}
 .slot{min-height:46px;border-radius:10px;background:light-dark(rgba(118,118,128,.1),rgba(255,255,255,.06));display:flex;flex-direction:column;gap:3px;padding:3px}
 .slot.over{outline:2px solid var(--grn);background:color-mix(in srgb,var(--grn) 15%,transparent)}
-.slot .meal{font-size:12px!important;padding:4px 5px!important;line-height:1.2;hyphens:manual!important;overflow-wrap:anywhere}.slot .meal small{display:block;font-size:10px}
-#days .slot .addm{position:relative;top:auto;right:auto;flex:1;width:100%;height:auto;min-height:40px;margin:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:transparent;font-size:18px}
-#days .slot .addm::after{inset:0}
-#days .slot .addm:hover,#days .slot .addm:focus-visible{color:var(--red);border:1.5px dashed var(--red)}
-#days .slot.today .addm{color:color-mix(in srgb,var(--red) 50%,transparent)}
-#days .rday .wdn{display:block!important;margin:0!important;width:auto!important}
-.rs-h{margin:22px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.rstrip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
-.rs{flex:none;width:104px;scroll-snap-align:start;background:none;border:0;box-shadow:none;padding:0;margin:0;text-align:left;font-size:13px;font-weight:600;color:var(--ink);line-height:1.25}
-.rsi{display:block;height:70px;border-radius:14px;margin-bottom:5px;overflow:hidden;background:color-mix(in srgb,var(--fc) 30%,transparent)}.rsi img{width:100%;height:100%;object-fit:cover}
-.rs-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.rs-acts .chip{text-decoration:none;color:var(--ink)}
-/* Winkelen: groot aantal, gekocht onderaan, knoppen binnen duimbereik */
-.wtop{display:flex;align-items:center;gap:12px;margin:4px 0 6px}.wtop b{font-size:46px;font-weight:800;line-height:1;letter-spacing:-.03em}
-.wtop span{color:var(--mut);font-size:15px;line-height:1.3}.wtop small{display:block;font-size:12px}
-#v-lijst .item{padding-top:12px;padding-bottom:12px}#v-lijst .item .n{font-size:16px!important;font-weight:600}
-#v-lijst .item input{width:30px;height:30px}
-#v-lijst .gdone .item{padding-top:6px;padding-bottom:6px;opacity:.7}#v-lijst .gdone .item .n{font-size:14px!important;font-weight:400}
-.wbar{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:4;margin-top:16px}
-.wbtns{display:flex;gap:8px}.wbtns .ghost{width:52px;flex:none;margin:0;font-size:22px;padding:0;min-height:50px;background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-.wbtns .btn{flex:1;margin:0;min-height:50px;display:flex;align-items:center;justify-content:center}
-.wbar .msg:empty{display:none}.wbar .msg{background:var(--card);border-radius:12px;padding:6px 10px;margin-bottom:6px}
 /* Android Auto-stijl (16/12, keuze Arsene): effen tonale vlakken, grote ronde vormen, pilknoppen, zwevende balk, Roboto Flex. Enkel stijl. */
 :root{--bg:light-dark(#eef3f1,#111513);--card:light-dark(#ffffff,#1d2220);--ink:light-dark(#171d1b,#e8ece9);--mut:light-dark(#4f5a56,#b3bdb8);--line:light-dark(#dbe4e0,#2e3532);--red:light-dark(#006b5e,#7fd8c6);--grn:light-dark(#006b5e,#7fd8c6);--chip:light-dark(#e3ece8,#2b3230);--onp:light-dark(#ffffff,#00382f);--pc:light-dark(#c4ece3,#1f5047);--onpc:light-dark(#00201b,#d9f3ec);--s2:light-dark(#f3f7f5,#2b3230)}
 body,h1,h2,h3,button,nav a,.cat,.seg span,.folder,.folder small,.rcard,.rcard small,a.btn,input,textarea,select,details.card summary,.wd,.cell .dn,.meal .mo,.modus a,.wtop b{font-family:"Roboto Flex",Roboto,system-ui,sans-serif!important}
 h1,h2,h3{letter-spacing:0;font-weight:700}
 body{background:var(--bg)!important}
-.card,.pending,.acts,.cell,.rcard,#list{background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important}
-.card,.pending,#list{border-radius:32px!important}
+.card,.acts,.cell,.rcard,#list{background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important}
+.card,#list{border-radius:32px!important}
 .item{background:var(--s2)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important;border-radius:22px!important}
-.rcard{border-radius:24px!important;border-left:6px solid var(--fc,var(--grn))!important}
 button,a.btn{border-radius:99px;box-shadow:none;color:var(--onp)}
 button.ghost,button.x,button.danger{box-shadow:none!important}
 .seg input:checked+span,.chip.on,.mini button.on,.addi .ib,.qa .qi,.racts .ib.sure,.modus a[aria-current],nav a .nb,.rday.today .dn,.cell.today .dn{color:var(--onp)!important}
@@ -443,6 +367,101 @@ dialog::backdrop{background:rgba(0,0,0,.5);backdrop-filter:none}
 .wbtns .ghost{background:var(--pc)!important;color:var(--onpc)!important;box-shadow:0 4px 16px rgba(0,0,0,.25)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .wbar .msg{background:var(--card)!important}
 button.ghost{background:var(--chip)!important;color:var(--ink)!important;border:0!important}
+/* UX 22/12 (vijf voorstellen, keuze Arsene): één lijn per artikel, één balk, nakijken vóór de kar, recepten zoeken en plannen, weekmenu met blokken */
+.rond{width:46px;height:46px;min-height:46px!important;padding:0!important;margin:0!important;border-radius:50%!important;flex:none;font-size:22px!important;line-height:1;display:grid;place-items:center}
+.chip{min-height:44px;padding:0 16px;font-size:14px;background:var(--chip);border:0}
+.chip.on{background:var(--pc);color:var(--onpc)!important}
+.chip.kl{background:color-mix(in srgb,var(--fc) 26%,var(--card))}.chip.kl.on{outline:2px solid var(--red);outline-offset:-2px;color:var(--ink)!important}
+.chips.scroll{margin:0 -16px 12px;padding:0 16px;gap:6px}
+/* lijst */
+.wtop{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.wtop b{font-size:38px;font-weight:800;line-height:1}
+.wtop span{flex:1;color:var(--mut);font-size:15px;line-height:1.25}.wtop small{display:block;font-size:12px}
+#more-m{margin-bottom:12px}#more-m button{margin:0}
+#list{background:none!important}
+#list .catg{background:var(--card);border-radius:24px;overflow:hidden;margin:0 0 12px;padding:0}
+#v-lijst #list .catg>.cat{margin:0!important;padding:11px 16px 9px;font-size:15px}#v-lijst .cat::before{display:none}
+.cat small{margin-left:auto;color:var(--mut);font-size:14px;font-weight:500}
+.li{border-top:1px solid var(--line);display:grid;grid-template-columns:50px minmax(0,1fr);align-items:center}
+.li.open{background:var(--s2)}
+.ck{margin:0;min-height:48px;display:grid;place-items:center;cursor:pointer}
+.ck input{appearance:none;-webkit-appearance:none;width:26px;height:26px;padding:0;margin:0;border-radius:50%;border:2px solid var(--cc,var(--mut));background:none;display:grid;place-content:center;cursor:pointer}
+.ck input:checked{background:var(--cc)}.ck input:checked::after{content:"";width:6px;height:11px;border:solid var(--card);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.lb{margin:0;padding:6px 16px 6px 0;min-height:48px;background:none;color:var(--ink);border-radius:0;display:flex;align-items:center;gap:8px;text-align:left;font-size:16px;font-weight:600;line-height:1.25}
+.lb .ln{flex:0 1 auto;overflow-wrap:anywhere}.lt{flex:1 1 0;overflow:hidden;white-space:nowrap}
+.lt .tag{display:block;width:fit-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;margin:0;font-size:12px;font-weight:500;border:0}
+.lq{flex:none;max-width:40%;text-align:right;font-weight:400;font-size:15px}.lq.geen{color:var(--mut);font-size:14px}
+.li.done .lb{color:var(--mut)}.li.done .ln{text-decoration:line-through}
+.lo{grid-column:2;display:flex;align-items:center;gap:6px;padding:0 12px 10px 0}.lv{flex:1;font-size:13px;color:var(--mut)}
+.lo .st,.prij .st{width:44px;min-height:44px;background:var(--card);display:grid;place-items:center}.prij .st{background:var(--chip)}
+.li.weg{display:flex;gap:10px;padding:4px 10px 4px 16px;min-height:52px;background:var(--pc);color:var(--onpc)}.li.weg .ln{flex:1}.li.weg button{margin:0;padding:8px 14px;font-size:14px}
+@media(min-width:900px){#list .catg{break-inside:avoid;padding:0!important}}
+/* balk */
+.wbar{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:4;margin-top:16px;padding:8px;border-radius:30px;background:var(--chip);box-shadow:0 6px 24px light-dark(rgba(0,40,30,.18),rgba(0,0,0,.5))}
+.wbtns{display:flex;gap:8px}
+#open-prod{flex:1;margin:0;min-height:50px;padding:0 14px;font-size:15px;font-weight:700;background:var(--pc);color:var(--onpc)}
+#f-prod label{margin:8px 0 10px;font-weight:400;font-size:14px;color:var(--mut)}
+#f-prod textarea{min-height:150px;padding:16px 18px;font-size:18px;line-height:1.5}#f-prod textarea::placeholder{color:var(--mut);opacity:.75}
+#prod-go{width:100%;margin:8px 0 0;min-height:52px;font-size:16px;font-weight:700}
+#f-prod .msg{margin:0}#f-prod .msg:empty{display:none}#tips{margin-top:8px}
+@media(max-width:600px){#dlg-prod{width:100vw;max-width:none;margin:0 0 auto;border-radius:0 0 30px 30px!important}}
+#kar{margin:0;min-height:50px;padding:0 18px;font-size:15px;font-weight:700;white-space:nowrap}
+.wbar .msg{margin:0;padding:4px 10px 8px;background:none!important}.wbar .msg:empty{display:none}
+.bmsg{display:flex;align-items:center;gap:8px}.bmsg .msg{flex:1}.bmsg button{margin:0;font-size:14px;padding:8px 14px}
+#tips button{width:100%;margin:0 0 4px;min-height:54px;border-radius:22px;padding:6px 16px;background:none;color:var(--ink);display:flex;align-items:center;gap:12px;text-align:left}
+#tips button:first-child{background:var(--pc);color:var(--onpc)}#tips span{flex:1}#tips b,#tips small{display:block}#tips small{font-weight:400;font-size:13px}#tips em{font-style:normal;font-weight:700}
+/* kar */
+#dlg-kar .dlg-b{padding:0;display:flex;flex-direction:column}
+#dlg-kar[open]{display:flex;flex-direction:column}#kar-b{flex:1;min-height:0}
+@media(max-width:600px){#dlg-kar{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0!important;background:var(--bg)!important}#dlg-kar .dlg-b{max-height:none}}
+.kkop{display:flex;align-items:center;gap:12px;padding:16px 16px 12px}.kkop h2{font-size:22px;padding:0}
+.kst{list-style:none;display:flex;gap:6px;margin:0;padding:0 16px 14px;font-size:13px;line-height:1.25;color:var(--mut)}.kst li{flex:1}
+.kst li::before{content:"";display:block;height:5px;border-radius:9px;background:var(--chip);margin-bottom:6px}.kst li.ok::before{background:var(--red)}.kst [aria-current]{color:var(--ink);font-weight:700}
+.kmid{flex:1;overflow:auto;padding:0 16px 14px;display:grid;gap:10px;align-content:start}
+.kmid section{background:light-dark(#fff,#1d2220);border-radius:22px;padding:14px 16px}.kmid h3{font-size:17px;margin-bottom:10px}.kmid p{margin:0}
+@media(min-width:601px){.kmid section{background:var(--bg)}}
+.kmid ul{list-style:none;margin:0;padding:0}.kmid li{border-top:1px solid var(--line);padding:10px 0}.kres p{white-space:pre-line}
+.kq{border-top:1px solid var(--line);margin:0 -6px 0 0;min-height:56px;padding:5px 0;display:flex;align-items:center;gap:6px}.kq span{flex:1}.kq b{display:block;font-weight:600;line-height:1.2}.kq small{font-size:13px;color:var(--mut)}
+.kq .chip{min-width:44px;padding:0 10px;font-weight:700}.kq .chip.on{background:var(--red);color:var(--onp)!important}
+.kok{color:var(--red)}.kok b{color:var(--ink);font-weight:600;margin-left:8px}
+.kgr{font-size:40px;font-weight:800;line-height:1.1}.kgr small{font-size:17px;font-weight:500;color:var(--mut)}
+.kmid progress{appearance:none;width:100%;height:10px;border:0;margin:12px 0;border-radius:9px;overflow:hidden;background:var(--chip);display:block}.kmid progress::-webkit-progress-bar{background:var(--chip)}.kmid progress::-webkit-progress-value{background:var(--red)}.kmid progress::-moz-progress-bar{background:var(--red)}
+.kvoet{padding:12px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;background:light-dark(#fff,#1d2220);border-radius:28px 28px 0 0}.kvoet p{margin:0;font-size:14px;color:var(--mut);text-align:center}
+.kvoet button,.kvoet a.btn{margin:0;min-height:52px;justify-content:center;font-size:16px;font-weight:700}.kvoet a.ghost{background:var(--chip);color:var(--ink)}.kvoet .msg{margin:0}.kvoet .msg:empty{display:none}
+/* recepten */
+.rzoek{display:flex;gap:8px;margin:4px 0 12px}.rzoek input{min-height:50px;border-radius:25px!important;background:var(--chip)!important;padding:0 18px;font-size:16px}.rzoek input::placeholder{color:var(--mut);opacity:1}.rzoek .rond{width:50px;height:50px}
+.planv{display:flex;align-items:center;gap:6px;margin:0 0 12px;padding:8px 8px 8px 16px;border-radius:22px;background:var(--pc);color:var(--onpc)}.planv button{margin:0 0 0 auto;padding:8px 14px;font-size:14px}
+.mapb{display:flex;gap:8px;margin-bottom:12px}.mapb button{margin:0;font-size:14px;padding:8px 16px}
+.rr{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:22px;padding:8px 10px 8px 8px;margin-bottom:8px}
+.rb{flex:1;margin:0;padding:0;min-height:48px;background:none;color:var(--ink);border-radius:16px;display:flex;align-items:center;gap:12px;text-align:left;font-size:16px;line-height:1.25}.rb>span:last-child{flex:1}.rb b{display:block;font-weight:700}.rb small{color:var(--mut);font-weight:400;font-size:13px}
+.rb img,.rl{flex:none;width:48px;height:48px;border-radius:16px;object-fit:cover;background:color-mix(in srgb,var(--fc) 34%,var(--card));display:grid;place-items:center;font-size:20px;font-weight:800}
+.plan{margin:0;flex:none;padding:0 16px;font-size:14px;font-weight:700;background:var(--pc);color:var(--onpc)}
+@media(min-width:900px){#rlist{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#rlist .mapb,#rlist .empty-state{grid-column:1/-1}}
+#plan-b{display:grid;gap:14px}
+@media(max-width:600px){#dlg-plan{width:100vw;max-width:none;margin:auto 0 0;border-radius:30px 30px 0 0!important}}
+.p4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.p4 .chip{padding:0 4px;font-weight:700}.p4 .chip.on{background:var(--red);color:var(--onp)!important}
+.pd .chip{min-height:64px;border-radius:18px;padding:6px 4px;font-size:16px}.pd .chip small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px!important;line-height:1.15;overflow-wrap:anywhere}.pd .chip.on small{color:inherit}
+.pd .later{background:none;border:2px solid var(--chip);font-size:13px;font-weight:600}
+.prij{display:flex;align-items:center;gap:6px;margin:0;padding:0;min-height:44px;background:none;color:var(--ink);font-size:16px;font-weight:600;text-align:left;border-radius:14px}.prij span{flex:1}.prij small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.sw2 i{flex:none;width:52px;height:32px;border-radius:99px;background:var(--chip);padding:4px}.sw2 i::before{content:"";display:block;width:24px;height:24px;border-radius:50%;background:var(--mut);transition:transform .15s}
+.sw2[aria-checked=true] i{background:var(--red)}.sw2[aria-checked=true] i::before{background:var(--onp);transform:translateX(20px)}
+#plan-b .wide{margin:0;min-height:54px}#plan-b .msg:empty{display:none}
+/* weekmenu */
+.rast{gap:5px;grid-template-rows:auto}
+.rast .rh{text-align:left;text-transform:none;font-size:13px;padding-left:10px}
+.rday{min-height:56px}.rday.past{min-height:36px}.rday .dn{font-size:16px}.rday .wdn{display:block!important;text-transform:none;font-size:12px;font-weight:500;margin:0!important}
+.slot{padding:0;gap:4px;background:none!important;border-radius:18px!important}
+.slot .meal{flex:1;border-radius:18px;border:0;padding:8px 12px;font-size:15px;line-height:1.2;display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere;hyphens:manual;background:color-mix(in srgb,var(--mc) 30%,var(--card))}
+.slot .meal.free{border:1.5px dashed var(--mc)}.slot .meal small{display:block!important;font-size:13px;margin-top:2px;color:var(--ink);opacity:.8}
+.leeg{flex:1;margin:0;min-height:48px;padding:4px 12px;border-radius:18px;border:2px dashed light-dark(#8a9691,#77827d);background:var(--card);color:var(--mut);text-align:left;font-size:15px}
+.leeg.zacht{border-color:transparent;background:none;text-align:center;font-size:18px}.leeg.on{border:2px solid var(--red);color:var(--ink)}
+.addm{margin:0;padding:0;min-height:0;background:none;color:var(--mut);font-size:20px;font-weight:500;border-radius:14px}
+.cal-head .ghost{min-width:44px}
+#vraag{font-size:17px;margin:20px 0 10px}.legend{margin-top:14px}
+@media(min-width:900px){.chips.scroll{flex-wrap:wrap;margin:0 0 12px;padding:0}}
+@media(max-width:600px){#rstrip{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}}
+.rtitle .ib{width:34px;min-height:34px;background:transparent;color:var(--mut)}
+.planv span{flex:1}
+@media(max-width:600px){.krap .slot .meal{padding:6px;font-size:13px}.krap .slot .meal small{font-size:12px}.krap .leeg:not(.zacht){padding:4px 8px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -453,7 +472,6 @@ button.ghost{background:var(--chip)!important;color:var(--ink)!important;border:
   <nav>
     <a href="#menu" data-v="menu" data-m="plan">Weekmenu</a>
     <a href="#recepten" data-v="recepten" data-m="plan">Recepten</a>
-    <a href="#invoer" data-v="invoer" data-m="plan">Inplannen</a>
     <a href="#lijst" data-v="lijst" data-m="winkel">Colruyt <span class="nb" id="nb-lijst"></span></a>
     <a href="#bofrost" data-v="bofrost" data-m="winkel">Bofrost <span class="nb" id="nb-bof"></span></a>
   </nav>
@@ -461,60 +479,18 @@ button.ghost{background:var(--chip)!important;color:var(--ink)!important;border:
 <main>
   <div id="status">Gegevens laden…</div>
 
-  <section id="v-invoer">
-    <div class="grid">
-
-      <form class="card" id="f-rec">
-        <h2>Maaltijd inplannen</h2>
-        <div class="seg" role="radiogroup" aria-label="Soort maaltijd">
-          <label><input type="radio" name="bron" value="recept" checked><span>Uit recepten</span></label>
-          <label><input type="radio" name="bron" value="eigen"><span>Eigen naam</span></label>
-        </div>
-        <div id="bron-recept"><label for="rec-sel">Recept</label><select id="rec-sel"></select></div>
-        <div id="bron-eigen" hidden><label for="rec-naam">Naam van de maaltijd</label><input id="rec-naam" type="text" placeholder="bv. Spaghetti uit de vriezer"></div>
-        <label id="l-dag">Dag</label>
-        <button type="button" class="pick" id="dag-btn" aria-labelledby="l-dag dag-btn"></button>
-        <input id="rec-dag" type="date" required aria-label="Andere dag kiezen" class="datepick">
-        <label id="l-mom">Moment</label>
-        <select id="rec-mom" hidden><option>Ontbijt</option><option>Lunch</option><option selected>Avondmaal</option><option>Dessert</option></select>
-        <div class="chips" id="c-mom" role="group" aria-labelledby="l-mom"></div>
-        <div class="row two">
-          <div><label for="rec-pers">Personen</label><div class="num"><button type="button" class="st" data-num="-1" aria-label="Minder personen">−</button><input id="rec-pers" type="number" min="1" max="20" value="4" required inputmode="numeric"><button type="button" class="st" data-num="1" aria-label="Meer personen">+</button></div></div>
-          <div><label id="l-keer">Hoe vaak?</label><select id="rec-keer" hidden><option value="1">1 keer</option><option value="2">2 keer</option><option value="3">3 keer</option><option value="4">4 keer</option></select><div class="chips" id="c-keer" role="group" aria-labelledby="l-keer"></div></div>
-        </div>
-        <label>Boodschappen</label>
-        <div class="seg" role="radiogroup" aria-label="Winkellijst">
-          <label><input type="radio" name="wl" value="met" checked><span>Met winkellijst</span></label>
-          <label><input type="radio" name="wl" value="zonder"><span>Zonder winkellijst</span></label>
-        </div>
-        <p class="hint" id="rec-hint">Ingrediënten gaan naar de lijst, omgerekend naar personen. Meer keren = ook de dagen erna, ingrediënten tellen één keer.</p>
-        <button class="wide">Inplannen</button>
-        <div class="msg" id="m-rec" role="status"></div>
-      </form>
-    </div>
-  </section>
-
   <section id="v-lijst" hidden>
-    <div class="pending" id="pend" hidden>
-      <strong>Wacht op Claude</strong>
-      <ul id="pend-list"></ul>
-      <button type="button" id="fire" hidden>Nu verwerken</button>
-      <div class="msg" id="m-fire" role="status"></div>
-    </div>
-    <div class="wtop"><b id="count">0</b><span>nog te kopen<small>Colruyt Nossegem</small></span></div>
-    <div class="bar">
-      <button type="button" id="wipe">Lijst wissen</button>
+    <div class="wtop"><b id="count">0</b><span>nog te kopen<small>Colruyt Nossegem</small></span><button type="button" class="ghost rond" id="more" aria-label="Meer: lijst wissen, gekochte wissen" aria-expanded="false" aria-controls="more-m">⋯</button></div>
+    <div class="bar" id="more-m" hidden>
       <button type="button" id="clear">Gekochte wissen</button>
-    </div>
-    <div id="list"></div>
-    <div class="card" style="margin-top:22px">
-      <h2>Bestellen bij Collect&amp;Go</h2>
-      <p class="hint">Lijst klaar? Claude zet alles in je Collect&amp;Go-kar (witte producten en je vaste keuzes eerst) en meldt promo's. Afhaalmoment kiezen en betalen doe je zelf, na nakijken.</p>
+      <button type="button" id="wipe">Lijst wissen</button>
       <button type="button" class="ghost beheer" id="kar-test">Verbinding testen</button>
     </div>
+    <div class="chips scroll" id="cat-f" role="group" aria-label="Afdeling"></div>
+    <div id="list"></div>
     <div class="wbar">
       <div class="msg" id="m-kar" role="status"></div>
-      <div class="wbtns"><button type="button" class="ghost" id="open-prod" aria-label="Producten toevoegen">＋</button><button type="button" class="ghost" id="open-schrap" aria-label="Schrappen van de lijst">−</button><a class="btn" id="kar" href="https://www.collectandgo.be/nl/home" target="_blank" rel="noopener">Claude mag de kar vullen</a></div>
+      <div class="wbtns"><button type="button" id="open-prod">＋ Toevoegen of schrappen</button><button type="button" id="kar">Nakijken</button></div>
     </div>
   </section>
 
@@ -526,20 +502,16 @@ button.ghost{background:var(--chip)!important;color:var(--ink)!important;border:
       <button type="button" class="ghost" id="next" aria-label="Volgende week">›</button>
     </div>
     <div class="rast" id="days"></div>
-    <div class="legend"><span>Kleur = map van het recept</span><span><i></i>boodschappen op lijst</span><span><i class="g"></i>zonder boodschappen</span><span>Tik + in een leeg vak om in te plannen. Sleep een maaltijd naar een ander vak; is dat bezet, dan wisselen ze.</span></div>
     <p class="msg" id="m-menu" role="status"></p>
-    <h3 class="rs-h">Recepten · tik om in te plannen</h3>
-    <div class="rstrip" id="rstrip"></div>
-    <div class="rs-acts"><a class="chip" href="#recepten">Alle mappen ›</a><button type="button" class="chip" data-newrec>+ Nieuw recept</button></div>
+    <h3 id="vraag" aria-live="polite"></h3>
+    <div class="chips" id="rstrip"></div>
+    <p class="hint legend">Gestippelde rand = zonder boodschappen. Sleep een maaltijd om ze te verplaatsen of te wisselen.</p>
   </section>
 
   <section id="v-recepten" hidden>
-    <div class="rhead">
-      <h2>Vaste recepten</h2>
-      <button type="button" class="ghost beheer" id="new-cat">+ Map</button>
-      <button type="button" id="new-rec">+ Nieuw recept</button>
-    </div>
-    <p class="hint" id="r-hint">Elke categorie is een map. Tik op een map om de recepten te zien.</p>
+    <div class="rzoek"><input id="r-q" type="search" aria-label="Zoek een recept"><button type="button" id="new-rec" class="rond" aria-label="Nieuw recept">＋</button></div>
+    <div class="chips scroll" id="r-f" role="group" aria-label="Mappen"></div>
+    <p class="planv" id="r-hint" hidden></p>
     <div id="rlist"></div>
   </section>
 
@@ -575,21 +547,16 @@ button.ghost{background:var(--chip)!important;color:var(--ink)!important;border:
     <div class="msg" id="m-vast" role="status"></div>
   </form>
 </div></dialog>
-<dialog id="dlg-prod" class="pop"><button type="button" class="x dlg-close" data-close aria-label="Sluiten">×</button><div class="dlg-b"><form id="f-prod">
-        <h2>Producten toevoegen</h2>
-        <p class="hint">Eén of meer producten, gescheiden door een komma of nieuwe regel. Bijvoorbeeld: 8 tomaten, komkommer, Griekse yoghurt.</p>
-        <textarea id="prod" aria-label="Producten" required placeholder="Typ hier, bv.&#10;8 tomaten&#10;1 l melk&#10;komkommer"></textarea>
-        <button>Op de lijst zetten</button>
-        <div class="msg" id="m-prod" role="status"></div>
-      </form></div></dialog>
-<dialog id="dlg-schrap" class="pop"><button type="button" class="x dlg-close" data-close aria-label="Sluiten">×</button><div class="dlg-b"><form id="f-schrap">
-        <h2>Schrappen van de winkellijst</h2>
-        <p class="hint">Zeg in gewone woorden wat weg mag, bijvoorbeeld: "we hebben nog selder en de mango mag weg".</p>
-        <textarea id="schrap" aria-label="Wat mag weg" required placeholder="Typ hier, bv.&#10;schrap 2 bananen&#10;de mango mag weg"></textarea>
-        <button>Schrappen</button>
-        <div class="msg" id="m-schrap" role="status"></div>
-        <button type="button" class="ghost" id="undo" hidden>Ongedaan maken</button>
-      </form></div></dialog>
+<dialog id="dlg-prod" aria-labelledby="prod-t"><button type="button" class="x dlg-close" data-close aria-label="Sluiten">×</button><div class="dlg-b"><form id="f-prod">
+  <h2 id="prod-t">Toevoegen of schrappen</h2>
+  <label for="prod">Typ gewoon wat erbij moet of weg mag. Meer artikels: elk op een nieuwe regel.</label>
+  <textarea id="prod" rows="5" autocomplete="off" placeholder="2 l melk&#10;8 tomaten&#10;kiwi mag weg"></textarea>
+  <div id="tips"></div>
+  <div class="bmsg"><div class="msg" id="m-prod" role="status"></div><button type="button" class="ghost" id="undo" hidden>Ongedaan maken</button></div>
+  <button id="prod-go">Op de lijst zetten</button>
+</form></div></dialog>
+<dialog id="dlg-kar" aria-labelledby="kar-t"><div class="dlg-b" id="kar-b"></div></dialog>
+<dialog id="dlg-plan" aria-labelledby="plan-t"><button type="button" class="x dlg-close" data-close aria-label="Sluiten">×</button><div class="dlg-b" id="plan-b"></div></dialog>
 <dialog id="dlg-bof" class="pop"><button type="button" class="x dlg-close" data-close aria-label="Sluiten">×</button><div class="dlg-b"><form id="f-bof">
         <h2>Bofrost-artikel toevoegen</h2>
         <p class="hint">Het artikelnummer staat in de Bofrost-catalogus en op bofrost.be (bv. 00709). Omschrijving en prijs worden opgezocht.</p>
@@ -617,7 +584,7 @@ button.ghost{background:var(--chip)!important;color:var(--ink)!important;border:
 {
 const CATHUE={Ontbijt:75,Brood:60,Groenten:145,Fruit:35,Zuivel:240,Vlees:15,Vis:215,Diepvries:200,Koekjes:50,Chips:90,Drank:300,"Kruiden en sauzen":120,Voorraadkast:30,Schoonmaak:185};
 const CATS=["Ontbijt","Brood","Groenten","Fruit","Zuivel","Vlees","Vis","Diepvries","Koekjes","Chips","Drank","Kruiden en sauzen","Voorraadkast","Schoonmaak","Overige"];
-const VIEWS=["invoer","lijst","menu","recepten","bofrost"];
+const VIEWS=["lijst","menu","recepten","bofrost"];
 const KLEUREN=["#e0532f","#e89a1c","#c9a400","#4f9a3a","#1f8a7a","#2f7fc1","#5b5fc7","#9b4fb5","#d0437a","#7a5a43","#5d6b78"];
 const DEFCATS=[["Ontbijt","#e89a1c"],["Lunch","#c9a400"],["Pasta","#e0532f"],["Rijst","#1f8a7a"],["Aardappelen","#7a5a43"],["Vlees","#d0437a"],["Vis","#2f7fc1"],["Vegetarisch","#4f9a3a"],["Groenten","#4f9a3a"],["Soep","#5b5fc7"],["Ovenschotel","#9b4fb5"],["Dessert","#d0437a"]];
 // Zolang er nog geen mappen bewaard zijn, tonen we de standaardmappen; bij de eerste wijziging worden ze bewaard.
@@ -664,13 +631,14 @@ const plus=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const msg=(id,t,ok=true)=>{const e=$(id);e.textContent=t;e.className="msg "+(ok?"ok":"err")};
 const S={items:[],menu:[],inbox:[],recepten:[],cats:[],cfg:{},bof:[],bofArt:[]};
-let db=null,sample=null,mcp=null,downloads=null,assets=null,lastDeleted=[];
+let db=null,sample=null,mcp=null,downloads=null,assets=null,vorige=[];
 const today=iso(new Date());
-$("rec-dag").value=today;syncChips();
 
 
-const PLAN=["menu","recepten","invoer"],laatst={plan:"menu",winkel:"lijst"};
+const PLAN=["menu","recepten"],laatst={plan:"menu",winkel:"lijst"};
+let planVoor=null;// {dag,mom}: leeg vak waarvoor je een recept kiest
 function route(){const v=location.hash.slice(1);const ok=VIEWS.includes(v)?v:"menu",md=PLAN.includes(ok)?"plan":"winkel";
+  if(ok!=="recepten"&&planVoor){planVoor=null;renderRecepten()}
   laatst[md]=ok;document.body.dataset.mode=md;
   document.querySelectorAll(".modus a").forEach(a=>{a.href="#"+laatst[a.dataset.m];a.dataset.m===md?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")});
   for(const k of VIEWS)$("v-"+k).hidden=k!==ok;
@@ -686,56 +654,108 @@ function stepQ(q,d){q=String(q||"").trim();const x=q?qp(q):{n:1,u:""};
   if(u==="ml"&&n>=1000)return fmt(n/1000)+" l";if(u==="l"&&n<1)return fmt(n*1000)+" ml";
   return fmt(n)+(u?" "+u:"")}
 function tagKleur(b){const r=S.recepten.find(x=>x.naam===String(b).split(", ")[0]);return r&&catNames().includes(r.categorie)?' style="--tc:'+esc(catColor(r.categorie))+'"':''}
+const PRUL='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg>';
+const chip=(attr,aan,html,cls="")=>'<button type="button" class="chip '+cls+(aan?" on":"")+'" '+attr+' aria-pressed="'+!!aan+'">'+html+"</button>";
+let openItem=null,catF="";
+// Net geschrapte artikels blijven 15 s op hun plaats staan met "Ongedaan maken".
+const geschrapt=new Map();
+const opLijst=()=>S.items.filter(i=>!i.gekocht&&!geschrapt.has(i.id));
+// Geen hoeveelheid, of een optelling met losse stuks erin ("1 + 100 g"): dan weet Claude niet wat te kopen.
+const onduidelijk=q=>!qp(q)||String(q).includes(" + ")&&String(q).split(" + ").some(p=>{const x=qp(p);return !x||CNT.includes(x.u)});
 function renderList(){
-  const it=S.items;
-  const open=it.filter(i=>!i.gekocht).length;$("count").textContent=open;$("nb-lijst").textContent=open||"";
-  if(!it.length){$("list").innerHTML='<p class="empty-state">De lijst is leeg.</p>';return}
+  const it=S.items.filter(i=>!geschrapt.has(i.id)),open=opLijst().length;
+  $("count").textContent=open;$("nb-lijst").textContent=open||"";
   // Gekochte artikels zakken naar een eigen groep onderaan, zodat de lijst in de winkel kort blijft.
-  const by={},done=[];for(const i of it){if(i.gekocht){done.push(i);continue}const c=CATS.includes(i.categorie)?i.categorie:"Overige";(by[c]??=[]).push(i)}
-  const groups=CATS.filter(c=>by[c]).map(c=>[c,by[c],CATHUE[c]??-1]);if(done.length)groups.push(["Gekocht ✓",done,-1]);
-  $("list").innerHTML=groups.map(([c,g,h])=>'<div class="catg'+(c==="Gekocht ✓"?" gdone":"")+'" style="--hue:'+h+'"><h3 class="cat">'+esc(c)+'</h3>'+g.sort((a,b)=>String(a.naam).localeCompare(b.naam)).map(i=>
-    '<div class="item'+(i.gekocht?' done':'')+'"><input type="checkbox" data-buy="'+esc(i.id)+'"'+(i.gekocht?' checked':'')+' aria-label="Gekocht: '+esc(i.naam)+'"><span class="n">'+esc(i.naam)+(i.bron?' <span class="tag"'+tagKleur(i.bron)+'>'+esc(i.bron)+'</span>':'')+'</span><span class="stepper"><button type="button" class="st" data-step="-1" data-id="'+esc(i.id)+'" aria-label="Minder '+esc(i.naam)+'"'+(stepQ(i.hoeveelheid,-1)===null?" disabled":"")+'>−</button><span class="q">'+esc(i.hoeveelheid||"1")+'</span><button type="button" class="st" data-step="1" data-id="'+esc(i.id)+'" aria-label="Meer '+esc(i.naam)+'">+</button></span><button type="button" class="x del" data-del="'+esc(i.id)+'" aria-label="Verwijder '+esc(i.naam)+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg></button></div>').join("")+'</div>').join("");
+  const by={},done=[];for(const i of [...it,...geschrapt.values()]){if(i.gekocht){done.push(i);continue}const c=CATS.includes(i.categorie)?i.categorie:"Overige";(by[c]??=[]).push(i)}
+  const cs=CATS.filter(c=>by[c]);if(!by[catF])catF="";
+  $("cat-f").hidden=cs.length<2;
+  $("cat-f").innerHTML=[["","Alles",open],...cs.map(c=>[c,c,by[c].filter(i=>!geschrapt.has(i.id)).length])].map(([k,n,t])=>chip('data-cat="'+esc(k)+'"',k===catF,esc(n)+" "+t)).join("");
+  if(!cs.length&&!done.length){$("list").innerHTML='<p class="empty-state">De lijst is leeg. Voeg onderaan iets toe.</p>';return}
+  const groups=cs.filter(c=>!catF||c===catF).map(c=>[c,by[c],CATHUE[c]??-1]);if(done.length&&!catF)groups.push(["Gekocht ✓",done,-1]);
+  const fk=document.activeElement&&document.activeElement.dataset.fk;
+  $("list").innerHTML=groups.map(([c,g,h])=>'<div class="catg'+(c==="Gekocht ✓"?" gdone":"")+'" style="--hue:'+h+'"><h3 class="cat">'+esc(c)+"<small>"+g.filter(i=>!geschrapt.has(i.id)).length+"</small></h3>"+g.sort((a,b)=>String(a.naam).localeCompare(b.naam)).map(rij).join("")+"</div>").join("");
+  if(fk){const e=$("list").querySelector('[data-fk="'+CSS.escape(fk)+'"]');if(e)e.focus({preventScroll:true})}
 }
-function renderPending(){
-  const p=S.inbox.filter(x=>x.status==="nieuw");
-  $("pend").hidden=!p.length;
-  $("pend-list").innerHTML=p.map(x=>"<li>"+esc(x.type==="recept"||x.type==="vast"?"Recept: "+(x.naam||x.url)+" ("+x.personen+" pers.)":x.type==="schrap"?"Schrappen: "+x.tekst:x.type==="winkelkar"?"Winkelkar vullen op Collect&Go ("+x.aantal+" artikels)":x.type==="bofrost"?"Bofrost-artikel "+x.nr+" opzoeken":"Producten: "+x.tekst)+"</li>").join("");
-  const fail=S.inbox.filter(x=>x.status==="fout");
-  if(fail.length)$("pend-list").innerHTML+=fail.map(x=>'<li>Niet gelukt: '+esc(x.naam||x.url||x.tekst||(x.nr?"Bofrost "+x.nr:""))+" — "+esc(x.resultaat)+"</li>").join(""),$("pend").hidden=false;
-}
+function rij(i){const id=esc(i.id),n=esc(i.naam),los=!i.bron||i.bron==="los";
+  if(geschrapt.has(i.id))return '<div class="li weg"><span class="ln">'+n+' geschrapt</span><button type="button" class="ghost" data-terug="'+id+'" data-fk="t'+id+'">Ongedaan maken</button></div>';
+  const o=openItem===i.id;
+  return '<div class="li'+(i.gekocht?" done":"")+(o?" open":"")+'"><label class="ck"><input type="checkbox" data-buy="'+id+'" data-fk="b'+id+'"'+(i.gekocht?" checked":"")+' aria-label="Gekocht: '+n+'"></label><button type="button" class="lb" data-open="'+id+'" data-fk="o'+id+'" aria-expanded="'+o+'"><span class="ln">'+n+'</span><span class="lt">'+(o||los?"":'<span class="tag"'+tagKleur(i.bron)+">"+esc(i.bron)+"</span>")+'</span><span class="lq'+(i.hoeveelheid?"":" geen")+'">'+esc(i.hoeveelheid||"aantal?")+"</span></button>"+
+    (o?'<div class="lo"><span class="lv">'+(los?"Los toegevoegd":"Voor "+esc(i.bron))+'</span><button type="button" class="st" data-step="-1" data-id="'+id+'" data-fk="m'+id+'" aria-label="Minder '+n+'"'+(stepQ(i.hoeveelheid,-1)===null?" disabled":"")+'>−</button><button type="button" class="st" data-step="1" data-id="'+id+'" data-fk="p'+id+'" aria-label="Meer '+n+'">+</button><button type="button" class="st" data-del="'+id+'" aria-label="Schrap '+n+'">'+PRUL+"</button></div>":"")+"</div>"}
+$("cat-f").onclick=e=>{const b=e.target.closest("[data-cat]");if(b){catF=b.dataset.cat;renderList()}};
+$("more").onclick=()=>{const m=$("more-m");m.hidden=!m.hidden;$("more").setAttribute("aria-expanded",!m.hidden)};
 const MAAND=["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
 let weekStart=(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)})();
 const mealRec=x=>S.recepten.find(r=>r.id===x.receptId)||S.recepten.find(r=>r.naam===baseName(x.maaltijd));
 const mealColor=x=>{const r=mealRec(x);return r&&catNames().includes(r.categorie)?catColor(r.categorie):"#8a8f88"};
+const maandag=()=>plus(today,-((parse(today).getDay()+6)%7));
+const kort=d=>{const x=parse(d);return DAGEN[x.getDay()]+" "+x.getDate()};
+// "do 24, vr 25 dec": de maand enkel waar ze wijzigt.
+const dagLijst=L=>L.map((d,i)=>kort(d)+(i<L.length-1&&L[i+1].slice(0,7)===d.slice(0,7)?"":" "+MND[parse(d).getMonth()])).join(", ");
+const leeg=(d,mom)=>!S.menu.some(x=>mDate(x)===d&&mMom(x)===mom);
+// Zelfde gerecht, zelfde moment, dagen na elkaar = één blok.
+const zelfde=(a,b)=>mMom(a)===mMom(b)&&baseName(a.maaltijd)===baseName(b.maaltijd)&&!a.opLijst===!b.opLijst;
+function reeks(x){const L=[x],bij=(van,n)=>S.menu.find(y=>mDate(y)===plus(mDate(van),n)&&zelfde(x,y));let y;
+  while(y=bij(L[0],-1))L.unshift(y);while(y=bij(L[L.length-1],1))L.push(y);return L}
+const reeksTekst=L=>dagLijst([mDate(L[0])])+" t/m "+dagLijst([mDate(L[L.length-1])])+", "+L.length+" keer";
+let sel=null;// gekozen leeg vak {dag,mom}; zonder keuze: de eerste lege avond van de week
+const weekDagen=()=>[...Array(7)].map((_,i)=>plus(weekStart,i));
+function vakje(){const D=weekDagen();if(sel&&D.includes(sel.dag)&&leeg(sel.dag,sel.mom))return sel;
+  const dag=D.find(d=>d>=today&&leeg(d,"Avondmaal"));return dag?{dag,mom:"Avondmaal"}:null}
 function renderMenu(){
-  const m={};for(const x of S.menu)(m[mDate(x)]??=[]).push(x);
-  for(const k in m)m[k].sort((a,b)=>MOMENTEN.indexOf(mMom(a))-MOMENTEN.indexOf(mMom(b)));
-  const days=[...Array(7)].map((_,i)=>plus(weekStart,i));
-  const a=parse(days[0]),b=parse(days[6]);
+  const D=weekDagen(),m={},nu=vakje();for(const x of S.menu)if(D.includes(mDate(x)))((m[mDate(x)]??={})[mMom(x)]??=[]).push(x);
+  const a=parse(D[0]),b=parse(D[6]);
   $("cal-title").innerHTML="Week "+isoWeek(a)+" <small>"+a.getDate()+(a.getMonth()===b.getMonth()?"":" "+MND[a.getMonth()])+" – "+b.getDate()+" "+MND[b.getMonth()]+"</small>";
-  $("days").innerHTML='<div class="rh"></div>'+MOMENTEN.map(mo=>'<div class="rh">'+MOK[mo]+"</div>").join("")+days.map(k=>{const d=parse(k),cl=(k===today?" today":"")+(k<today?" past":"");
-    return '<div class="rday'+cl+'"><span class="wdn">'+DAGEN[d.getDay()]+'</span><span class="dn">'+d.getDate()+"</span></div>"+MOMENTEN.map(mo=>{const ms=(m[k]||[]).filter(x=>mMom(x)===mo);
-      return '<div class="slot'+cl+'" data-date="'+k+'" data-mom="'+mo+'">'+ms.map(x=>'<div class="meal'+(x.opLijst?"":" free")+'" style="--mc:'+esc(mealColor(x))+'" data-meal="'+esc(x.id)+'" tabindex="0" role="button" title="'+esc(mo+": "+(x.maaltijd||"Recept"))+'">'+esc(x.maaltijd||"Recept")+
-        (x.status==="verwerken"?"<small>wordt verwerkt</small>":"")+"</div>").join("")+
-        (ms.length?"":'<button type="button" class="addm" data-add="'+k+'" data-mom="'+mo+'" aria-label="'+mo+" op "+DAGEN_L[d.getDay()]+" "+d.getDate()+" "+MND[d.getMonth()]+' inplannen">+</button>')+"</div>"}).join("")}).join("");
+  $("now").hidden=weekStart===maandag();
+  // Enkel de momenten die deze week gebruikt worden; de rest zit achter de smalle + kolom.
+  const kol=MOMENTEN.filter(mo=>mo==="Avondmaal"||D.some(d=>m[d]&&m[d][mo])),rest=MOMENTEN.filter(mo=>!kol.includes(mo));
+  $("days").classList.toggle("krap",kol.length>2);$("days").style.gridTemplateColumns="40px "+kol.map(mo=>"minmax(0,"+(mo==="Avondmaal"?1.4:1)+"fr)").join(" ")+(rest.length?" 40px":"");
+  const plek=(rij,k,c)=>'style="grid-row:'+rij+(k>1?" / span "+k:"")+";grid-column:"+c+'"';
+  let h=kol.map((mo,c)=>'<div class="rh" '+plek(1,1,c+2)+">"+(mo==="Avondmaal"?"Avond":mo)+"</div>").join("");
+  D.forEach((d,i)=>{const x=parse(d),t=DAGEN_L[x.getDay()]+" "+x.getDate()+" "+MND[x.getMonth()];
+    h+='<div class="rday'+(d===today?" today":d<today?" past":"")+'" data-date="'+d+'" '+plek(i+2,1,1)+'><span class="wdn">'+DAGEN[x.getDay()]+'</span><span class="dn">'+x.getDate()+"</span></div>";
+    if(rest.length)h+='<button type="button" class="addm" data-add="'+d+'" data-mom="'+(rest.includes("Lunch")?"Lunch":rest[0])+'" '+plek(i+2,1,kol.length+2)+' aria-label="'+rest.map(r=>r==="Avondmaal"?"avond":r.toLowerCase()).join(" of ")+" toevoegen op "+t+'">+</button>'});
+  kol.forEach((mo,c)=>{for(let i=0;i<7;){const d=D[i],ms=(m[d]&&m[d][mo])||[];let k=1;
+    if(ms.length===1)while(i+k<7){const n=(m[D[i+k]]&&m[D[i+k]][mo])||[];if(n.length!==1||!zelfde(ms[0],n[0]))break;k++}
+    const past=D[i+k-1]<today,x=parse(d),t=DAGEN_L[x.getDay()]+" "+x.getDate()+" "+MND[x.getMonth()],aan=nu&&nu.dag===d&&nu.mom===mo;
+    h+='<div class="slot'+(past?" past":"")+'" data-mom="'+mo+'" '+plek(i+2,k,c+2)+">"+(ms.length?ms.map(y=>'<div class="meal'+(y.opLijst?"":" free")+'" style="--mc:'+esc(mealColor(y))+'" data-meal="'+esc(y.id)+'" tabindex="0" role="button">'+esc(baseName(y.maaltijd)||"Recept")+
+      (k>1?"<small>"+DAGEN[x.getDay()]+" t/m "+DAGEN[parse(D[i+k-1]).getDay()]+", "+k+" keer</small>":"")+(y.status==="verwerken"?"<small>wordt verwerkt</small>":"")+"</div>").join("")
+      :past?"":'<button type="button" class="leeg'+(aan?" on":"")+(mo==="Avondmaal"?"":" zacht")+'" data-kies="'+d+'" data-mom="'+mo+'" aria-pressed="'+!!aan+'" aria-label="'+mo+" "+t+': nog niets">'+(mo==="Avondmaal"?"Nog niets":"+")+"</button>")+"</div>";
+    i+=k}});
+  $("days").innerHTML=h;
 }
 const isoWeek=d=>{const t=new Date(d);t.setDate(t.getDate()+3-((t.getDay()+6)%7));const j=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-j)/864e5-3+((j.getDay()+6)%7))/7)};
-// Receptenstrook onder het weekmenu: vaakst geplande eerst.
-function renderStrip(){const n={};for(const x of S.menu){const r=mealRec(x);if(r)n[r.id]=(n[r.id]||0)+1}
-  $("rstrip").innerHTML=[...S.recepten].sort((a,b)=>(n[b.id]||0)-(n[a.id]||0)||String(a.naam).localeCompare(b.naam)).slice(0,14).map(r=>
-    '<button type="button" class="rs" data-rec="'+esc(r.id)+'" style="--fc:'+esc(r.categorie?catColor(r.categorie):"#8a8f88")+'"><span class="rsi">'+(r.foto?'<img src="'+esc(fotoUrl(r.foto))+'" alt="" loading="lazy">':"")+"</span>"+esc(r.naam)+"</button>").join("")||'<p class="hint">Nog geen vaste recepten.</p>'}
-$("rstrip").onclick=e=>{const b=e.target.closest("[data-rec]");if(b)openRecept(b.dataset.rec)};
-document.querySelector("[data-newrec]").onclick=()=>$("new-rec").click();
-$("prev").onclick=()=>{weekStart=plus(weekStart,-7);renderMenu()};
-$("next").onclick=()=>{weekStart=plus(weekStart,7);renderMenu()};
-$("now").onclick=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));weekStart=iso(d);renderMenu()};
+// Onder het weekmenu: één tik op een recept vult het gekozen lege vak. Passende recepten eerst, dan wat deze week nog niet gepland is, dan vaakst gepland.
+function renderStrip(){const nu=vakje(),D=weekDagen(),n={},week={};for(const x of S.menu){const r=mealRec(x);if(r){n[r.id]=(n[r.id]||0)+1;if(D.includes(mDate(x)))week[r.id]=1}}
+  const dag=nu&&DAGEN_L[parse(nu.dag).getDay()],past=r=>nu&&momFor(r.categorie)===nu.mom?1:0;
+  $("vraag").textContent=!nu?"Alle avonden zijn gevuld":nu.mom==="Avondmaal"?nu.dag===today?"Wat eten we vanavond?":"Wat eten we "+dag+"?":nu.mom+" voor "+dag;
+  $("rstrip").innerHTML=[...S.recepten].sort((a,b)=>past(b)-past(a)||(week[a.id]||0)-(week[b.id]||0)||(n[b.id]||0)-(n[a.id]||0)||String(a.naam).localeCompare(b.naam)).slice(0,10).map(r=>
+    '<button type="button" class="chip kl" data-zet="'+esc(r.id)+'" style="--fc:'+esc(catColor(r.categorie))+'">'+esc(r.naam)+"</button>").join("")+
+    (nu?'<button type="button" class="chip" data-eigen>Eigen maaltijd…</button>':"")+'<button type="button" class="chip" data-alle>Alle recepten ›</button>'}
+const kiesRecept=v=>{planVoor=v;openFolder=null;$("r-q").value="";location.hash="#recepten";renderRecepten();scrollTo(0,0)};
+let zetBezig=false;
+$("rstrip").onclick=async e=>{const b=e.target.closest("button"),nu=vakje();if(!b)return;
+  if("eigen" in b.dataset)return nu&&openEigen(nu.dag,nu.mom);
+  if("alle" in b.dataset){kiesRecept(nu);return}
+  const r=S.recepten.find(x=>x.id===b.dataset.zet);if(!r)return;if(!nu)return openPlan(r);
+  if(!db||zetBezig)return;zetBezig=true;
+  try{await planRecipe(r,{dagen:[nu.dag],moment:nu.mom,met:true,pers:r.personen||4});sel=null;gepland(r,[nu.dag],true)}
+  catch(err){toast("Inplannen lukte niet. Probeer opnieuw.",true)}zetBezig=false};
+$("days").addEventListener("click",e=>{const k=e.target.closest("[data-kies]");if(k){sel={dag:k.dataset.kies,mom:k.dataset.mom};renderMenu();renderStrip();
+    $("days").querySelector('[data-kies="'+sel.dag+'"][data-mom="'+sel.mom+'"]').focus({preventScroll:true});return}
+  const b=e.target.closest("[data-add]");if(b)openEigen(b.dataset.add,b.dataset.mom)});
+$("prev").onclick=()=>{weekStart=plus(weekStart,-7);renderMenu();renderStrip()};
+$("next").onclick=()=>{weekStart=plus(weekStart,7);renderMenu();renderStrip()};
+$("now").onclick=()=>{weekStart=maandag();renderMenu();renderStrip()};
 
 // Slepen met pointer events (werkt met vinger en muis); wissel als de doeldag bezet is.
 let drag=null;
+// Een blok kan meerdere dagen beslaan: de hoogte van de vinger bepaalt welke dag bedoeld is.
+const dagOp=y=>{const R=[...$("days").querySelectorAll(".rday")];return (R.find(r=>y<r.getBoundingClientRect().bottom+2)||R[R.length-1]).dataset.date};
 $("days").addEventListener("pointerdown",e=>{
   const c=e.target.closest(".meal");if(!c||e.target.closest(".x")||!db)return;
   const r=c.getBoundingClientRect();
-  drag={from:c.dataset.meal,el:c,dx:e.clientX-r.left,dy:e.clientY-r.top,x0:e.clientX,y0:e.clientY,ghost:null,w:r.width,id:e.pointerId};
+  const eerste=S.menu.find(x=>x.id===c.dataset.meal),dag=dagOp(e.clientY),van=eerste&&reeks(eerste).find(x=>mDate(x)===dag);
+  drag={from:van?van.id:c.dataset.meal,el:c,dx:e.clientX-r.left,dy:e.clientY-r.top,x0:e.clientX,y0:e.clientY,ghost:null,w:r.width,id:e.pointerId};
   c.setPointerCapture(e.pointerId);
 });
 $("days").addEventListener("pointermove",e=>{
@@ -753,7 +773,7 @@ const endDrag=async e=>{
   d.ghost.remove();d.el.classList.remove("lifted");
   if(e.type==="pointercancel")return;
   const to=document.elementFromPoint(e.clientX,e.clientY)?.closest(".slot");
-  if(to)await moveMeal(d.from,to.dataset.date,to.dataset.mom);
+  if(to)await moveMeal(d.from,dagOp(e.clientY),to.dataset.mom);
 };
 $("days").addEventListener("pointerup",endDrag);$("days").addEventListener("pointercancel",endDrag);
 
@@ -764,26 +784,22 @@ async function moveMeal(id,to,mom){
     await db.collection("menu").doc(A.id).update({datum:to,moment:mom});
     if(B)await db.collection("menu").doc(B.id).update({datum:from,moment:fm});
     const f=parse(from),t=parse(to);
-    msg("m-menu",(A.maaltijd||"Recept")+" staat nu op "+DAGEN[t.getDay()]+" "+t.getDate()+"/"+(t.getMonth()+1)+(B?", "+(B.maaltijd||"Recept")+" op "+DAGEN[f.getDay()]+" "+f.getDate()+"/"+(f.getMonth()+1):"")+".");
+    msg("m-menu",(baseName(A.maaltijd)||"Recept")+" staat nu op "+DAGEN[t.getDay()]+" "+t.getDate()+"/"+(t.getMonth()+1)+(B?", "+(baseName(B.maaltijd)||"Recept")+" op "+DAGEN[f.getDay()]+" "+f.getDate()+"/"+(f.getMonth()+1):"")+".");
   }catch(err){msg("m-menu","Verplaatsen lukte niet. Probeer opnieuw.",false)}
 }
 const NONE="Zonder map";
+// "gepland do 24, vr 25 dec" (enkel vanaf vandaag)
+const planTekst=r=>{const L=[...new Set(S.menu.filter(x=>mDate(x)>=today&&mealRec(x)===r).map(mDate))].sort();return L.length?" · gepland "+dagLijst(L.slice(0,3))+(L.length>3?"…":""):""};
 function renderRecepten(){
-  const names=catNames(),inCat=c=>S.recepten.filter(r=>c===NONE?!names.includes(r.categorie):r.categorie===c);
-  if(openFolder&&openFolder!==NONE&&!names.includes(openFolder))openFolder=null;
-  $("r-hint").hidden=!!openFolder;
-  if(!openFolder){
-    const none=inCat(NONE).length;
-    $("rlist").innerHTML='<div class="folders">'+cats().map(c=>{const n=inCat(c.naam).length;return '<button type="button" class="folder" style="--fc:'+esc(c.kleur)+'" data-folder="'+esc(c.naam)+'">'+esc(c.naam)+"<small>"+n+(n===1?" recept":" recepten")+"</small></button>"}).join("")+
-      (none?'<button type="button" class="folder none" data-folder="'+NONE+'">'+NONE+"<small>"+none+(none===1?" recept":" recepten")+"</small></button>":"")+"</div>";
-    return}
-  const kleur=openFolder===NONE?"#8a8f88":catColor(openFolder),rs=inCat(openFolder).sort((a,b)=>String(a.naam).localeCompare(b.naam));
-  $("rlist").innerHTML='<div class="fbar" style="--fc:'+esc(kleur)+'"><button type="button" id="f-back" class="ib" aria-label="Terug naar mappen">‹</button><h2>'+esc(openFolder)+"</h2>"+
-    (openFolder===NONE?"":'<button type="button" class="beheer ib" id="f-edit" aria-label="Map wijzigen" title="Map wijzigen">✎</button><button type="button" class="beheer ib" id="f-del" aria-label="Map verwijderen" title="Map verwijderen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg></button>')+"</div>"+
-    (rs.length?'<div class="rgrid">'+rs.map(r=>'<div class="rwrap"><button type="button" class="rcard" style="--fc:'+esc(kleur)+'" data-rec="'+esc(r.id)+'">'+(r.foto?'<img src="'+esc(fotoUrl(r.foto))+'" alt="" loading="lazy">':"")+esc(r.naam)+'<small>'+(r.status==="verwerken"?"ingrediënten worden opgehaald":(r.ingredienten||[]).length+" ingrediënten")+(r.personen?" · "+esc(r.personen)+" pers.":"")+'</small></button><span class="racts"><button type="button" class="ib" data-redit="'+esc(r.id)+'" aria-label="Wijzig '+esc(r.naam)+'"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 17.2V20h2.8l8.3-8.3-2.8-2.8zM19.7 7.3a1 1 0 0 0 0-1.4l-1.6-1.6a1 1 0 0 0-1.4 0l-1.3 1.3 2.8 2.8z"/></svg></button><button type="button" class="ib" data-rdel="'+esc(r.id)+'" aria-label="Verwijder '+esc(r.naam)+'"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg></button></span></div>').join("")+"</div>"
-      :'<p class="empty-state">Nog geen recepten in deze map.</p>');
-  $("f-back").onclick=()=>{openFolder=null;renderRecepten()};
-  if(openFolder!==NONE){$("f-edit").onclick=()=>catDialog(openFolder);$("f-del").onclick=()=>delCatDialog(openFolder)}
+  const names=catNames(),mapVan=r=>names.includes(r.categorie)?r.categorie:NONE,tel=c=>S.recepten.filter(r=>mapVan(r)===c).length;
+  if(openFolder&&(openFolder===NONE?!tel(NONE):!names.includes(openFolder)))openFolder=null;
+  $("r-q").placeholder="Zoek in "+S.recepten.length+" recepten";
+  $("r-f").innerHTML=chip('data-map=""',!openFolder,"Alles "+S.recepten.length)+[...cats(),...(tel(NONE)?[{naam:NONE,kleur:"#8a8f88"}]:[])].map(c=>[c,tel(c.naam)]).sort((a,b)=>!a[1]-!b[1]).map(([c,n])=>chip('data-map="'+esc(c.naam)+'" style="--fc:'+esc(c.kleur)+'"',c.naam===openFolder,esc(c.naam)+" "+n,"kl"+(n?"":" beheer"))).join("")+'<button type="button" class="chip beheer" data-newcat>+ Map</button>';
+  $("r-hint").hidden=!planVoor;if(planVoor)$("r-hint").innerHTML="<span>Kies een recept voor <b>"+dagLijst([planVoor.dag])+", "+(planVoor.mom==="Avondmaal"?"avond":planVoor.mom.toLowerCase())+'</b></span><button type="button" class="ghost" data-planx>Annuleren</button>';
+  const q=$("r-q").value.trim().toLowerCase(),rs=S.recepten.filter(r=>(!openFolder||mapVan(r)===openFolder)&&String(r.naam).toLowerCase().includes(q)).sort((a,b)=>String(a.naam).localeCompare(b.naam));
+  $("rlist").innerHTML=(openFolder&&openFolder!==NONE?'<div class="mapb beheer"><button type="button" class="ghost" data-mapedit>Map wijzigen</button><button type="button" class="ghost" data-mapdel>Map verwijderen</button></div>':"")+
+    (rs.map(r=>'<div class="rr" style="--fc:'+esc(catColor(r.categorie))+'"><button type="button" class="rb" data-rec="'+esc(r.id)+'">'+(r.foto?'<img src="'+esc(fotoUrl(r.foto))+'" alt="" loading="lazy">':'<span class="rl" aria-hidden="true">'+esc(String(r.naam||"?").trim().charAt(0).toUpperCase())+"</span>")+"<span><b>"+esc(r.naam)+"</b><small>"+(r.status==="verwerken"?S.inbox.some(x=>x.receptId===r.id&&x.status==="fout")&&!S.inbox.some(x=>x.receptId===r.id&&x.status==="nieuw")?"ingrediënten ophalen lukte niet, kijk de link na":"ingrediënten worden opgehaald":(r.ingredienten||[]).length+((r.ingredienten||[]).length===1?" ingrediënt":" ingrediënten"))+planTekst(r)+'</small></span></button><button type="button" class="plan" data-plan="'+esc(r.id)+'" aria-label="'+esc(r.naam)+' inplannen">Plan</button></div>').join("")
+      ||'<p class="empty-state">'+(S.recepten.length?"Geen recept gevonden.":"Nog geen recepten.")+" Tik op ＋ om er een toe te voegen.</p>");
 }
 const swatches=sel=>'<div class="sw" role="radiogroup" aria-label="Kleur">'+KLEUREN.map((k,i)=>'<label><input type="radio" name="kl" value="'+k+'"'+(k===sel?" checked":"")+' aria-label="Kleur '+(i+1)+'"><span style="--c:'+k+'"></span></label>').join("")+"</div>";
 const settle=()=>new Promise(r=>setTimeout(r,400));
@@ -796,7 +812,8 @@ function catDialog(naam){
     try{if(!S.cats.length){await ensureCats();await settle()}
       const cur=naam&&S.cats.find(x=>x.naam===naam);
       if(cur){await db.collection("categorieen").doc(cur.id).update({naam:n,kleur:k});
-        if(n!==naam){for(const r of S.recepten.filter(r=>r.categorie===naam))await db.collection("recepten").doc(r.id).update({categorie:n});if(openFolder===naam)openFolder=n}}
+        if(n!==naam){for(const r of S.recepten.filter(r=>r.categorie===naam))await db.collection("recepten").doc(r.id).update({categorie:n});if(openFolder===naam)openFolder=n}
+        S.cats=S.cats.map(x=>x.id===cur.id?{...x,naam:n,kleur:k}:x)}
       else await db.collection("categorieen").doc(uid()).set({naam:n,kleur:k,volgorde:cats().length});
       dlg.close();renderRecepten()}catch(err){msg("m-c","Opslaan lukte niet.",false);$("c-save").disabled=false}};
   dlg.showModal();$("c-naam").focus();
@@ -814,11 +831,16 @@ function delCatDialog(naam){
   dlg.showModal();
 }
 $("v-foto").onchange=()=>{$("v-foto-n").textContent=$("v-foto").files[0]?.name||""};
-$("new-cat").onclick=()=>catDialog(null);
 const dlgNew=$("dlg-new");$("new-x").onclick=()=>dlgNew.close();dlgNew.addEventListener("click",e=>{if(e.target===dlgNew)dlgNew.close()});
 $("new-rec").onclick=()=>{$("v-foto").value="";$("v-foto-n").textContent="";$("v-cat").innerHTML=catOpts(openFolder&&openFolder!==NONE?openFolder:catNames()[0]);msg("m-vast","");dlgNew.showModal();$("v-naam").focus()};
-$("rlist").addEventListener("click",e=>{const f=e.target.closest("[data-folder]");if(f){openFolder=f.dataset.folder;renderRecepten();scrollTo(0,0)}});
-const render=()=>{renderList();renderPending();renderMenu();renderStrip();renderRecepten();fillRecSel();renderBof()};render();
+$("r-q").oninput=()=>renderRecepten();
+$("v-recepten").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if("map" in d){openFolder=d.map||null;renderRecepten()}
+  else if("newcat" in d)catDialog(null);else if("mapedit" in d)catDialog(openFolder);else if("mapdel" in d)delCatDialog(openFolder);
+  else if("planx" in d){planVoor=null;renderRecepten()}
+  else if(d.plan)openPlan(S.recepten.find(r=>r.id===d.plan),planVoor);
+  else if(d.rec)openRecept(d.rec)});
+const render=()=>{renderList();renderMenu();renderStrip();renderRecepten();renderBof();renderKar()};
 
 // Detailvenster
 const dlg=$("dlg");$("dlg-x").onclick=()=>dlg.close();
@@ -827,13 +849,15 @@ const ingHtml=list=>list&&list.length?'<ul class="ing">'+list.map(i=>"<li><span>
 const linkHtml=u=>String(u||"").startsWith("https://")?'<p><a href="'+esc(u)+'" target="_blank" rel="noopener">Recept openen ↗</a></p>':"";
 const baseName=n=>String(n||"").replace(/ \(\de keer\)$/,"");
 function openMeal(k){
-  const x=S.menu.find(m=>m.id===k);if(!x)return;const d=parse(mDate(x));
+  const x=S.menu.find(m=>m.id===k);if(!x)return;const L=reeks(x);
   let ing=x.ingredienten;if(!ing||!ing.length)ing=S.items.filter(i=>i.bron&&i.bron===baseName(x.maaltijd));
   const known=S.recepten.some(r=>r.naam===baseName(x.maaltijd)),rec=mealRec(x);
-  $("dlg-b").innerHTML=(rec&&rec.foto?'<img class="photo" src="'+esc(fotoUrl(rec.foto))+'" alt="">':"")+'<h2>'+esc(x.maaltijd||"Recept")+'</h2><p class="hint">'+mMom(x)+" · "+DAGEN[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1)+(x.personen?" · "+esc(x.personen)+" personen":"")+" · "+(x.opLijst?"boodschappen op de lijst":"zonder boodschappen")+(x.status==="verwerken"?" · wordt verwerkt":"")+'</p>'+linkHtml(x.recept)+ingHtml(ing)+
+  $("dlg-b").innerHTML=(rec&&rec.foto?'<img class="photo" src="'+esc(fotoUrl(rec.foto))+'" alt="">':"")+'<h2>'+esc(baseName(x.maaltijd)||"Recept")+'</h2><p class="hint">'+mMom(x)+" · "+(L.length>1?reeksTekst(L):dagLijst([mDate(x)]))+(x.personen?" · "+esc(x.personen)+" personen":"")+" · "+(x.opLijst?"boodschappen op de lijst":"zonder boodschappen")+(x.status==="verwerken"?" · wordt verwerkt":"")+'</p>'+linkHtml(x.recept)+ingHtml(ing)+
     (known?"":'<div class="acts"><label for="d-cat">Bewaren bij vaste recepten, categorie</label><div class="row"><select id="d-cat">'+catOpts()+'</select><button type="button" id="d-save" style="margin:0">Bewaren</button></div><div class="msg" id="m-d"></div></div>')+
-    '<button type="button" class="danger" id="d-del">Verwijderen uit weekmenu</button>';
-  $("d-del").onclick=async()=>{$("d-del").disabled=true;dlg.close();await removeMeal(x.id)};
+    (L.length>1?'<p class="hint" style="margin:16px 0 6px">Eén dag weghalen:</p><div class="chips" id="d-dag">'+L.map(y=>'<button type="button" class="chip" data-id="'+esc(y.id)+'">'+kort(mDate(y))+"</button>").join("")+"</div>":"")+
+    '<button type="button" class="danger" id="d-del">'+(L.length>1?"Alle "+L.length+" dagen verwijderen":"Verwijderen uit weekmenu")+"</button>";
+  $("d-del").onclick=()=>{dlg.close();removeMeals(L.map(y=>y.id))};
+  if(L.length>1)$("d-dag").onclick=e=>{const b=e.target.closest("[data-id]");if(b){dlg.close();removeMeals([b.dataset.id])}};
   if(!known)$("d-save").onclick=async()=>{const id=uid();
     await db.collection("recepten").doc(id).set({naam:baseName(x.maaltijd),categorie:$("d-cat").value,url:x.recept||"",personen:x.personen||4,ingredienten:(ing||[]).map(i=>({naam:i.naam,hoeveelheid:i.hoeveelheid||"",categorie:i.categorie||"Overige"})),status:"klaar",at:Date.now()});
     msg("m-d","Bewaard bij vaste recepten.");$("d-save").disabled=true};
@@ -860,7 +884,7 @@ function renderIngEdit(r){const L=r.ingredienten||[];
     try{const n=await parseIng(t);if(n.length)await save([...(r.ingredienten||[]),...n])}catch(e){msg("m-ing","Toevoegen lukte niet.",false)}$("ni-add").disabled=false};
   $("ni-add").onclick=add;$("ni-naam").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}};
 }
-function openRecept(id,editName){
+function openRecept(id){
   const r=S.recepten.find(x=>x.id===id);if(!r)return;
   $("dlg-b").innerHTML=(r.foto?'<img class="photo" src="'+esc(fotoUrl(r.foto))+'" alt="'+esc(r.naam)+'">':"")+'<div class="rtitle" id="r-title"></div>'+
     '<div class="rmap"><span class="rml">Map</span><button type="button" class="mapbtn" id="e-cat" aria-expanded="false" style="--fc:'+esc(r.categorie?catColor(r.categorie):"#8a8f88")+'">'+esc(r.categorie||NONE)+' ▾</button>'+(r.personen?'<span class="hint">'+esc(r.personen)+' personen</span>':"")+'</div><div class="mapkeuze" id="e-maps" hidden>'+cats().map(c=>'<button type="button" data-map="'+esc(c.naam)+'" style="--fc:'+esc(c.kleur)+'"'+(c.naam===r.categorie?' aria-current="true"':"")+'>'+esc(c.naam)+'</button>').join("")+'<button type="button" data-map=""'+(r.categorie?"":' aria-current="true"')+'>'+esc(NONE)+'</button></div><div class="msg" id="m-e"></div>'+
@@ -891,35 +915,24 @@ function openRecept(id,editName){
     const ok=async()=>{const n=i.value.trim();if(!n||n===r.naam)return renderTitle(false);
       try{await db.collection("recepten").doc(r.id).update({naam:n});r.naam=n;renderTitle(false);toast("Naam gewijzigd.")}catch(err){msg("m-e","Naam wijzigen lukte niet.",false)}};
     $("t-ok").onclick=ok;i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ok()}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();renderTitle(false)}}};
-  renderTitle(!!editName);
+  renderTitle(false);
   renderIngEdit(r);
-  // Inplannen gebeurt in het gsm-vriendelijke formulier op Invoer, met dit recept al gekozen.
-  $("d-plan").onclick=()=>{dlg.close();location.hash="#invoer";const rad=document.querySelector("input[name=bron][value=recept]");rad.checked=true;rad.dispatchEvent(new Event("change"));
-    $("rec-sel").value=r.id;$("rec-sel").dispatchEvent(new Event("change"));setTimeout(()=>$("f-rec").scrollIntoView({behavior:"smooth",block:"start"}),60)};
+  $("d-plan").onclick=()=>{dlg.close();openPlan(r,planVoor)};
   $("d-del").onclick=async()=>{if($("d-del").dataset.sure){await db.collection("recepten").doc(r.id).delete();dlg.close()}else{$("d-del").dataset.sure=1;$("d-del").textContent="Tik nogmaals om te verwijderen"}};
   dlg.showModal();
 }
-$("rlist").addEventListener("click",async e=>{const d=e.target.closest("[data-rdel]");
-  if(d){// tweede tik bevestigt, zodat een misklik geen recept wist
-    if(!d.classList.contains("sure")){d.classList.add("sure");d.setAttribute("aria-label","Tik nogmaals om te verwijderen");setTimeout(()=>d.classList.remove("sure"),3000);return}
-    try{await db.collection("recepten").doc(d.dataset.rdel).delete();toast("Recept verwijderd.")}catch(err){toast("Verwijderen lukte niet.",true)}return}
-  const w=e.target.closest("[data-redit]");if(w)return openRecept(w.dataset.redit,true);
-  const b=e.target.closest("[data-rec]");if(b)openRecept(b.dataset.rec)});
 // Eigen maaltijd rechtstreeks in het weekmenu, altijd zonder boodschappen (wens Arsene 13/12).
 let eDag=null,eMom="Avondmaal";
 const eChips=()=>{$("e-mom").innerHTML=MOMENTEN.map(m=>'<button type="button" class="chip'+(m===eMom?" on":"")+'" data-emom="'+m+'" aria-pressed="'+(m===eMom)+'">'+m+"</button>").join("")};
-$("days").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;eDag=b.dataset.add;const x=parse(eDag);
-  const vrij=m=>!S.menu.some(y=>mDate(y)===eDag&&mMom(y)===m);eMom=b.dataset.mom||(vrij("Avondmaal")?"Avondmaal":MOMENTEN.find(vrij)||"Avondmaal");
-  $("e-dag").textContent=(eDag===today?"Vandaag, ":"")+DAGEN_L[x.getDay()]+" "+x.getDate()+" "+MND[x.getMonth()];
-  $("e-naam").value="";$("m-eigen").textContent="";eChips();$("dlg-eigen").showModal();setTimeout(()=>$("e-naam").focus(),50)});
-$("e-rec").onclick=()=>{$("dlg-eigen").close();location.hash="#invoer";const rad=document.querySelector("input[name=bron][value=recept]");rad.checked=true;rad.dispatchEvent(new Event("change"));
-  $("rec-dag").value=eDag;$("rec-mom").value=eMom;syncChips();scrollTo(0,0)};
+function openEigen(dag,mom){eDag=dag;eMom=mom;$("e-dag").textContent=(dag===today?"Vandaag, ":"")+dagLijst([dag]);
+  $("e-naam").value="";$("m-eigen").textContent="";eChips();$("dlg-eigen").showModal();setTimeout(()=>$("e-naam").focus(),50)}
+$("e-rec").onclick=()=>{$("dlg-eigen").close();kiesRecept({dag:eDag,mom:eMom})};
 $("e-mom").onclick=e=>{const b=e.target.closest("[data-emom]");if(b){eMom=b.dataset.emom;eChips()}};
 $("dlg-eigen").addEventListener("click",e=>{if(e.target===$("dlg-eigen")||e.target.closest("[data-close]"))$("dlg-eigen").close()});
 $("f-eigen").onsubmit=async e=>{e.preventDefault();if(!db)return msg("m-eigen","Nog niet verbonden.",false);
   const naam=$("e-naam").value.trim();if(!naam)return msg("m-eigen","Geef de maaltijd een naam.",false);
   const b=e.submitter;b.disabled=true;
-  try{await setMeal(eDag,{maaltijd:naam,moment:eMom,opLijst:false,status:"klaar"},1);$("dlg-eigen").close();toast(naam+" staat in het weekmenu, zonder boodschappen.")}
+  try{await setMeal([eDag],{maaltijd:naam,moment:eMom,opLijst:false,status:"klaar"});$("dlg-eigen").close();toast(naam+" staat in het weekmenu, zonder boodschappen.")}
   catch(err){msg("m-eigen","Opslaan lukte niet. Probeer opnieuw.",false)}b.disabled=false};
 $("days").addEventListener("keydown",e=>{const m=e.target.closest(".meal");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openMeal(m.dataset.meal)}});
 
@@ -950,31 +963,40 @@ $("f-vast").onsubmit=async e=>{e.preventDefault();if(!db)return msg("m-vast","No
   }catch(err){msg("m-vast","Opslaan lukte niet. Probeer opnieuw.",false)}b.disabled=false};
 
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("[data-del],[data-mdel],[data-step]");if(!t)return;
-  if(t.dataset.step){const i=S.items.find(x=>x.id===t.dataset.id),q=i&&stepQ(i.hoeveelheid,+t.dataset.step);
-    if(q){i.hoeveelheid=q;renderList();await db.collection("items").doc(i.id).update({hoeveelheid:q,at:Date.now()})}}
-  if(t.dataset.del){const i=S.items.find(x=>x.id===t.dataset.del);if(i){S.items=S.items.filter(x=>x!==i);renderList()}await db.collection("items").doc(t.dataset.del).delete()}
-  if(t.dataset.mdel){await removeMeal(t.dataset.mdel)}
+  const t=e.target.closest("[data-del],[data-step],[data-open],[data-terug]");if(!t||!db)return;
+  const vind=id=>S.items.find(x=>x.id===id);
+  try{
+    if(t.dataset.open){openItem=openItem===t.dataset.open?null:t.dataset.open;renderList()}
+    if(t.dataset.step){const i=vind(t.dataset.id),q=i&&stepQ(i.hoeveelheid,+t.dataset.step);if(q)await zetQ(i,q)}
+    if(t.dataset.del){const i=vind(t.dataset.del);if(i)await schrapItem(i)}
+    if(t.dataset.terug){const i=geschrapt.get(t.dataset.terug);if(i)await zetTerug([i])}
+  }catch(err){toast("Bewaren lukte niet. Probeer opnieuw.",true)}
 });
 document.addEventListener("change",async e=>{const id=e.target.dataset.buy;if(id&&db)await db.collection("items").doc(id).update({gekocht:e.target.checked})});
+async function zetQ(i,q){i.hoeveelheid=q;renderList();renderKar();await db.collection("items").doc(i.id).update({hoeveelheid:q,at:Date.now()})}
+async function schrapItem(i){geschrapt.set(i.id,i);setTimeout(()=>{if(geschrapt.get(i.id)===i){geschrapt.delete(i.id);renderList()}},15000);renderList();
+  try{await db.collection("items").doc(i.id).delete();S.items=S.items.filter(x=>x.id!==i.id)}catch(err){geschrapt.delete(i.id);renderList();throw err}}
+async function zetTerug(L){for(const i of L){const{id,...d}=i;geschrapt.delete(id);S.items=[...S.items.filter(x=>x.id!==id),i];renderList();await db.collection("items").doc(id).set(d)}}
 
-// Voegt samen met een openstaand (niet gekocht) artikel met dezelfde naam; geschrapte of gekochte artikels tellen niet mee.
 // Maaltijd verwijderen en haar ingrediënten van de winkellijst halen (gekochte artikels blijven staan).
-async function removeMeal(id){
-  const x=S.menu.find(m=>m.id===id);if(!x)return;const base=baseName(x.maaltijd);
+async function removeMeals(ids){const weg=[],minder=new Map(),bleef=new Set();let naam="";
+  try{for(const id of ids){const x=S.menu.find(m=>m.id===id);if(x){naam=baseName(x.maaltijd)||"Maaltijd";await removeMeal(x,weg,minder,bleef)}}}
+  catch(err){render();return msg("m-menu","Verwijderen lukte niet volledig. Probeer opnieuw.",false)}
+  render();weg.forEach(n=>minder.delete(n));
+  msg("m-menu",naam+" verwijderd."+(weg.length?" Van de lijst: "+weg.join(", ")+".":"")+(minder.size?" Verminderd: "+[...minder].map(m=>m.join(" → ")).join(", ")+".":"")+(bleef.size?" Niet aangepast (ook nodig voor iets anders): "+[...bleef].join(", ")+".":""))}
+async function removeMeal(x,weg,minder,bleef){const id=x.id,base=baseName(x.maaltijd);
   let list=x.aandeel;
   if(!list&&x.opLijst&&(x.ingredienten||[]).length){const r=mealRec(x),n=x.inbox?S.menu.filter(m=>m.inbox===x.inbox).length||1:1,f=(x.personen||4)/((r&&r.personen)||x.personen||4)/n;list=x.ingredienten.filter(i=>i.kopen!==false).map(i=>({naam:i.naam,hoeveelheid:mulQ(i.hoeveelheid,f)}))}
-  const weg=[],minder=[],bleef=[],nogIn=S.menu.some(m=>m.id!==id&&baseName(m.maaltijd)===base);
+  const nogIn=S.menu.some(m=>m.id!==id&&baseName(m.maaltijd)===base);
   for(const l of list||[]){
     const it=S.items.find(i=>i.id===l.itemId&&!i.gekocht)||S.items.find(i=>!i.gekocht&&same(i.naam,l.naam)&&String(i.bron||"").split(", ").includes(base));
     if(!it)continue;
     const bronnen=String(it.bron||"").split(", ").filter(Boolean),enkel=bronnen.length<=1&&(!bronnen.length||bronnen[0]===base);
     const r=l.hoeveelheid?subQ(it.hoeveelheid,l.hoeveelheid):{ok:false};
-    if(r.ok&&r.q===null||!r.ok&&enkel){await db.collection("items").doc(it.id).delete();weg.push(it.naam);continue}
-    if(!r.ok){bleef.push(it.naam);continue}
-    await db.collection("items").doc(it.id).update({hoeveelheid:r.q,bron:nogIn?it.bron:bronnen.filter(b=>b!==base).join(", "),at:Date.now()});minder.push(it.naam+" → "+r.q)}
-  await db.collection("menu").doc(id).delete();
-  msg("m-menu",(x.maaltijd||"Maaltijd")+" verwijderd."+(weg.length?" Van de lijst: "+weg.join(", ")+".":"")+(minder.length?" Verminderd: "+minder.join(", ")+".":"")+(bleef.length?" Niet aangepast (ook nodig voor iets anders): "+bleef.join(", ")+".":""));
+    if(r.ok&&r.q===null||!r.ok&&enkel){await db.collection("items").doc(it.id).delete();S.items=S.items.filter(i=>i!==it);weg.push(it.naam);continue}
+    if(!r.ok){bleef.add(it.naam);continue}
+    const nw={hoeveelheid:r.q,bron:nogIn?it.bron:bronnen.filter(b=>b!==base).join(", ")};Object.assign(it,nw);await db.collection("items").doc(it.id).update({...nw,at:Date.now()});minder.set(it.naam,r.q)}
+  await db.collection("menu").doc(id).delete();S.menu=S.menu.filter(m=>m.id!==id);
 }
 // Winkel-eenheden (wens Arsene 8/12): stuks altijd hele aantallen; look, selder en pancetta koop je per stuk.
 const KOOP=[[/look|knoflook/i,/^teen/,10],[/selder|selderij/i,/^steng|^takje|^rib/,8],[/pancetta|spek/i,/^sneet|^plak/,10]];
@@ -982,8 +1004,9 @@ function koopQ(naam,q){const x=qp(q);if(!x)return q;
   for(const[re,u,per]of KOOP)if(re.test(naam)&&u.test(x.u))return Math.max(1,Math.ceil(x.n/per))+" st";
   if(CNT.includes(x.u)&&x.n%1)return Math.ceil(x.n)+(x.u?" "+x.u:"");
   return q}
+// Voegt samen met een openstaand (niet gekocht) artikel met dezelfde naam; geschrapte of gekochte artikels tellen niet mee.
 async function addItems(list,bron){
-  const open=S.items.filter(i=>!i.gekocht).map(i=>({...i})),log=[];
+  const open=opLijst().map(i=>({...i})),log=[];
   for(const i of list){const naam=String(i.naam||"").trim();if(!naam)continue;const q=koopQ(naam,String(i.hoeveelheid||"").trim());
     const ex=open.find(o=>same(o.naam,naam));
     if(ex){ex.hoeveelheid=addQ(ex.hoeveelheid,q);const br=String(ex.bron||"").split(", ").filter(Boolean);if(bron&&!br.includes(bron))br.push(bron);ex.bron=br.join(", ");
@@ -992,112 +1015,116 @@ async function addItems(list,bron){
       await db.collection("items").doc(id).set(d);open.push({id,...d});log.push({itemId:id,naam,hoeveelheid:q})}}
   return log}
 
-// Plant een vast recept in; ingrediënten x (personen / receptpersonen) x keer op de lijst.
-async function planRecipe(r,{dag,moment,keer,met,pers}){
-  // Meer keren = hetzelfde gerecht meerdere avonden eten: ingrediënten maar één keer (wens Arsene 9/12).
+// Plant een vast recept in op één of meer dagen; ingrediënten x (personen / receptpersonen) op de lijst.
+async function planRecipe(r,{dagen,moment,met,pers}){
+  // Meer dagen = hetzelfde gerecht meerdere avonden eten: ingrediënten maar één keer (wens Arsene 9/12).
   const ing=(r.ingredienten||[]).filter(i=>i.kopen!==false),rp=r.personen||4,f=pers/rp;
   if(met&&!ing.length&&String(r.url).startsWith("http")){const iid=uid();
-    const ids=await setMeal(dag,{maaltijd:r.naam,moment,personen:pers,opLijst:true,recept:r.url,receptId:r.id,status:"verwerken",inbox:iid},keer);
-    await db.collection("inbox").doc(iid).set({type:"recept",url:r.url,personen:pers,naam:r.naam,datum:dag,keer,moment,menuIds:ids,receptId:r.id,status:"nieuw",at:Date.now()});fireNow();return}
+    const ids=await setMeal(dagen,{maaltijd:r.naam,moment,personen:pers,opLijst:true,recept:r.url,receptId:r.id,status:"verwerken",inbox:iid});
+    await db.collection("inbox").doc(iid).set({type:"recept",url:r.url,personen:pers,naam:r.naam,datum:dagen[0],keer:dagen.length,moment,menuIds:ids,receptId:r.id,status:"nieuw",at:Date.now()});fireNow();return}
   const log=met?await addItems(ing.map(i=>({...i,hoeveelheid:mulQ(i.hoeveelheid,f)})),r.naam):null;
-  await setMeal(dag,{maaltijd:r.naam,moment,personen:pers,opLijst:met&&ing.length>0,recept:r.url||"",receptId:r.id,ingredienten:ing,status:"klaar"},keer,log);
+  await setMeal(dagen,{maaltijd:r.naam,moment,personen:pers,opLijst:met&&ing.length>0,recept:r.url||"",receptId:r.id,ingredienten:ing,status:"klaar"},log);
 }
 // log = wat er op de winkellijst kwam; elke maaltijd bewaart haar aandeel zodat verwijderen het kan terugdraaien.
-async function setMeal(datum,data,keer,log){const ids=[],base=data.maaltijd||"Recept",k=Math.min(4,Math.max(1,keer||1));
-  const share=(q,i)=>{const x=qp(q);return x?fmt(x.n/k)+(x.u?" "+x.u:""):(i===0?q:null)};
+async function setMeal(dagen,data,log){const ids=[],base=data.maaltijd||"Recept",k=dagen.length;
+  // De eerste dag krijgt de afrondingsrest, zodat alles verwijderen exact op nul uitkomt.
+  const share=(q,i)=>{const x=qp(q),d=x&&Math.round(x.n/k*100)/100;return x?fmt(i?d:x.n-(k-1)*d)+(x.u?" "+x.u:""):(i===0?q:null)};
   for(let i=0;i<k;i++){const id=uid();ids.push(id);
     const aandeel=log?log.map(l=>({...l,hoeveelheid:share(l.hoeveelheid,i)})).filter(l=>l.hoeveelheid!==null):null;
-    await db.collection("menu").doc(id).set({...data,...(aandeel?{aandeel}:{}),datum:plus(datum,i),moment:data.moment||"Avondmaal",maaltijd:i?base+" ("+(i+1)+"e keer)":base,opLijst:!!data.opLijst,herhaling:i>0})}
+    await db.collection("menu").doc(id).set({...data,...(aandeel?{aandeel}:{}),datum:dagen[i],moment:data.moment||"Avondmaal",maaltijd:i?base+" ("+(i+1)+"e keer)":base,opLijst:!!data.opLijst,herhaling:i>0})}
   return ids}
 
-$("f-prod").onsubmit=async e=>{e.preventDefault();if(!db)return msg("m-prod","Nog niet verbonden.",false);
-  const txt=$("prod").value.trim();if(!txt)return;const b=e.submitter;b.disabled=true;msg("m-prod","Bezig…");
-  try{
-    let items=null;
-    if(sample){try{const r=await sample.json("Zet deze boodschappen om naar JSON. Antwoord alleen met {\"items\":[{\"naam\":\"...\",\"hoeveelheid\":\"...\",\"categorie\":\"...\"}]}. Categorie is exact één van: "+CATS.join(", ")+". Hoeveelheid zoals '8 st', '1 kg' of leeg. Naam in het Nederlands met hoofdletter. Behoud merknamen. Tekst:\n"+txt,{modelTier:"quick"});items=r&&r.items}catch(err){}}
-    if(!Array.isArray(items)||!items.length)items=txt.split(/[,\n]+/).map(s=>s.trim()).filter(Boolean).map(s=>({naam:s,categorie:"Overige"}));
-    await addItems(items.filter(i=>i&&i.naam),"los");
-    $("prod").value="";msg("m-prod",items.length+" product(en) op de lijst gezet.");
-  }catch(err){msg("m-prod","Opslaan lukte niet. Probeer opnieuw.",false)}b.disabled=false};
-
-function fillRecSel(){const s=$("rec-sel"),cur=s.value,names=catNames();
-  if(!S.recepten.length){s.innerHTML='<option value="">Nog geen vaste recepten</option>';return}
-  const groups=[...names,NONE].map(c=>[c,S.recepten.filter(r=>c===NONE?!names.includes(r.categorie):r.categorie===c).sort((a,b)=>String(a.naam).localeCompare(b.naam))]).filter(g=>g[1].length);
-  s.innerHTML='<option value="">Kies een recept…</option>'+groups.map(([c,rs])=>'<optgroup label="'+esc(c)+'">'+rs.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.naam)+"</option>").join("")+"</optgroup>").join("");
-  s.value=cur}
-$("rec-sel").onchange=()=>{const r=S.recepten.find(x=>x.id===$("rec-sel").value);if(r){$("rec-mom").value=momFor(r.categorie);$("rec-pers").value=r.personen||4;syncChips()}};
-// Grote tikknoppen op gsm; de verborgen select/date blijft de bron van de waarde.
-function syncChips(){
-  const dag=$("rec-dag").value,x=dag&&parse(dag);
-  $("dag-btn").innerHTML=x?'<b>'+(dag===today?"Vandaag":dag===plus(today,1)?"Morgen":DAGEN_L[x.getDay()])+"</b> "+x.getDate()+" "+MND[x.getMonth()]+'<span aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3v18H4V4h3zm-1 8v10h12V10zm2 2h3v3H8z"/></svg></span>':"Kies een dag";
-  $("c-mom").innerHTML=MOMENTEN.map(m=>'<button type="button" class="chip'+(m===$("rec-mom").value?" on":"")+'" data-mom="'+m+'" aria-pressed="'+(m===$("rec-mom").value)+'">'+m+"</button>").join("");
-  $("c-keer").innerHTML=[1,2,3,4].map(k=>'<button type="button" class="chip'+(k==$("rec-keer").value?" on":"")+'" data-keer="'+k+'" aria-pressed="'+(k==$("rec-keer").value)+'" aria-label="'+k+' keer">'+k+"×</button>").join("");
-}
-$("f-rec").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.dag)$("rec-dag").value=b.dataset.dag;else if(b.dataset.mom)$("rec-mom").value=b.dataset.mom;else if(b.dataset.keer)$("rec-keer").value=b.dataset.keer;
-  else if(b.id==="dag-btn"){openDag();return}
-  else if(b.dataset.num){const i=$("rec-pers");i.value=Math.min(20,Math.max(1,(parseInt(i.value)||4)+ +b.dataset.num));return}else return;
-  syncChips()});
-["rec-dag","rec-mom","rec-keer"].forEach(id=>$(id).addEventListener("change",syncChips));
-// Agenda van twee weken, altijd vanaf de maandag van deze week (wens Arsene).
+// Inplannen in een venster (22/12): moment, vrije dagen, personen. Meer dagen = zelfde gerecht, ingrediënten tellen één keer.
+let P=null;
+function openPlan(r,voor){if(!r)return;const mom=voor?voor.mom:momFor(r.categorie),vrij=[...Array(7)].map((_,i)=>plus(today,i)).find(d=>leeg(d,mom));
+  P={r,mom,dagen:new Set(voor?[voor.dag]:vrij?[vrij]:[]),pers:r.personen||4,met:true};renderPlan();$("dlg-plan").showModal()}
+const dagen=()=>[...P.dagen].sort();
+function renderPlan(){const week=[...Array(7)].map((_,i)=>plus(today,i)),D=dagen(),fk=document.activeElement&&document.activeElement.dataset.fk;
+  $("plan-b").innerHTML='<h2 id="plan-t">'+esc(P.r.naam)+'</h2><div class="p4" role="group" aria-label="Moment">'+MOMENTEN.map(m=>chip('data-pmom="'+m+'" data-fk="'+m+'"',m===P.mom,m==="Avondmaal"?"Avond":m)).join("")+"</div>"+
+    '<div class="p4 pd" role="group" aria-label="Dagen">'+[...week,...D.filter(d=>!week.includes(d))].map(d=>{const w=S.menu.filter(x=>mDate(x)===d&&mMom(x)===P.mom).map(x=>baseName(x.maaltijd)).join(", ");
+      return chip('data-pdag="'+d+'" data-fk="'+d+'"',P.dagen.has(d),"<b>"+kort(d)+"</b><small>"+esc(w||"vrij")+"</small>")}).join("")+'<button type="button" class="chip later" data-later>Later…</button></div>'+
+    '<div class="prij"><span>'+P.pers+(P.pers===1?" persoon":" personen")+'</span><button type="button" class="st" data-ppers="-1" data-fk="min" aria-label="Minder personen"'+(P.pers<2?" disabled":"")+'>−</button><button type="button" class="st" data-ppers="1" data-fk="plus" aria-label="Meer personen"'+(P.pers>19?" disabled":"")+'>+</button></div>'+
+    '<button type="button" class="prij sw2" role="switch" aria-checked="'+P.met+'" data-pmet data-fk="met"><span>Ingrediënten op de winkellijst'+(D.length>1&&P.met?"<small>Eén keer, voor alle dagen samen</small>":"")+'</span><i></i></button>'+
+    '<button type="button" class="wide" data-pdoe'+(D.length?"":" disabled")+">"+(D.length?"Inplannen op "+dagLijst(D):"Kies een dag")+'</button><div class="msg" id="m-plan" role="status"></div>';
+  if(fk){const e=$("plan-b").querySelector('[data-fk="'+fk+'"]');if(e)e.focus({preventScroll:true})}}
+const gepland=(r,D,met)=>toast(r.naam+" staat op "+dagLijst(D)+(!met?", zonder boodschappen.":(r.ingredienten||[]).length?", ingrediënten op de winkellijst.":String(r.url).startsWith("http")?". Claude haalt de ingrediënten nog op.":". Dit recept heeft nog geen ingrediënten."));
+$("dlg-plan").addEventListener("click",async e=>{const dl=$("dlg-plan"),b=e.target.closest("button");if(e.target===dl||b&&"close" in b.dataset)return dl.close();if(!b)return;const d=b.dataset;
+  if(d.pmom)P.mom=d.pmom;else if(d.pdag)P.dagen.delete(d.pdag)||P.dagen.add(d.pdag);
+  else if(d.ppers)P.pers=Math.min(20,Math.max(1,P.pers+ +d.ppers));else if("pmet" in d)P.met=!P.met;
+  else if("later" in d)return openDag();
+  else if("pdoe" in d){if(!db)return msg("m-plan","Nog niet verbonden.",false);b.disabled=true;const D=dagen();
+    try{await planRecipe(P.r,{dagen:D,moment:P.mom,met:P.met,pers:P.pers});dl.close();planVoor=null;renderRecepten();gepland(P.r,D,P.met)}
+    catch(err){msg("m-plan","Opslaan lukte niet. Probeer opnieuw.",false);b.disabled=false}return}
+  else return;renderPlan()});
 const dayMeals=d=>S.menu.filter(m=>mDate(m)===d).sort((a,b)=>MOMENTEN.indexOf(mMom(a))-MOMENTEN.indexOf(mMom(b)));
-// Toont 4 weken vanaf de week van vandaag; pijltjes schuiven 1 week (wens Arsene 10/12). Blader binnen het venster; de verborgen datumkiezer werkte niet vanuit een open venster (bug 10/12).
+// Toont 4 weken vanaf de week van vandaag; pijltjes schuiven 1 week (wens Arsene 10/12).
 let ddOff=0;
 function openDag(off){ddOff=typeof off==="number"?Math.max(0,off):0;
-  const t=parse(today),mon=plus(plus(today,-((t.getDay()+6)%7)),ddOff*7),sel=$("rec-dag").value;
+  const mon=plus(maandag(),ddOff*7);
   {const a=parse(mon),z=parse(plus(mon,27));$("dd-r").textContent=a.getDate()+" "+MND[a.getMonth()]+" – "+z.getDate()+" "+MND[z.getMonth()];$("dd-prev").disabled=ddOff===0}
   $("dd-grid").innerHTML=["ma","di","wo","do","vr","za","zo"].map(d=>'<span class="wd">'+d+"</span>").join("")+[...Array(28)].map((_,i)=>{const d=plus(mon,i),x=parse(d),past=d<today,ms=dayMeals(d);
-    return '<button type="button" data-pick="'+d+'" class="'+(d===sel?"on ":"")+(d===today?"now ":"")+(ms.length?"has":"")+'"'+(past?" disabled":"")+' aria-label="'+DAGEN_L[x.getDay()]+" "+x.getDate()+" "+MND[x.getMonth()]+(ms.length?", al gepland: "+esc(ms.map(m=>m.maaltijd).join(", ")):"")+'">'+x.getDate()+
+    return '<button type="button" data-pick="'+d+'" class="'+(P.dagen.has(d)?"on ":"")+(d===today?"now ":"")+(ms.length?"has":"")+'"'+(past?" disabled":"")+' aria-label="'+DAGEN_L[x.getDay()]+" "+x.getDate()+" "+MND[x.getMonth()]+(ms.length?", al gepland: "+esc(ms.map(m=>m.maaltijd).join(", ")):"")+'">'+x.getDate()+
       '<i class="dots">'+ms.slice(0,4).map(m=>'<i style="background:'+esc(mealColor(m))+'"></i>').join("")+"</i></button>"}).join("");
   const plan=[...Array(28)].map((_,i)=>plus(mon,i)).filter(d=>d>=today&&dayMeals(d).length);
   $("dd-list").innerHTML=plan.length?"<h3>Al gepland</h3><ul>"+plan.map(d=>{const x=parse(d);return "<li><b>"+DAGEN[x.getDay()]+" "+x.getDate()+"/"+(x.getMonth()+1)+"</b><span>"+dayMeals(d).map(m=>'<i style="background:'+esc(mealColor(m))+'"></i>'+esc(MOK[mMom(m)])+": "+esc(m.maaltijd)).join("<br>")+"</span></li>"}).join("")+"</ul>":'<p class="hint">Nog niets gepland in deze weken.</p>';
   if(!$("dlg-dag").open)$("dlg-dag").showModal()}
 $("dd-prev").onclick=()=>openDag(ddOff-1);$("dd-next").onclick=()=>openDag(ddOff+1);
-$("dd-grid").onclick=e=>{const b=e.target.closest("[data-pick]");if(!b||b.disabled)return;$("rec-dag").value=b.dataset.pick;syncChips();$("dlg-dag").close()};
-$("rec-dag").addEventListener("change",()=>{$("rec-dag").classList.add("datepick");if($("dlg-dag").open)$("dlg-dag").close()});
+$("dd-grid").onclick=e=>{const b=e.target.closest("[data-pick]");if(!b||b.disabled)return;P.dagen.add(b.dataset.pick);renderPlan();$("dlg-dag").close()};
 $("dlg-dag").addEventListener("click",e=>{if(e.target===$("dlg-dag"))$("dlg-dag").close()});
-// Losse producten en schrappen als pop-up (wens Arsene 8/12).
-for(const [b,d,f] of [["open-prod","dlg-prod","prod"],["open-schrap","dlg-schrap","schrap"]]){$(b).onclick=()=>{$(d).showModal();setTimeout(()=>$(f).focus(),50)};
-  $(d).addEventListener("click",e=>{if(e.target===$(d)||e.target.closest("[data-close]"))$(d).close()})}
-const bron=()=>document.querySelector("input[name=bron]:checked").value;
-document.querySelectorAll("input[name=bron]").forEach(i=>i.onchange=()=>{$("bron-recept").hidden=bron()!=="recept";$("bron-eigen").hidden=bron()!=="eigen";
-  $("rec-hint").textContent=bron()==="eigen"?"Een eigen naam heeft geen ingrediënten: zet wat nodig is via Losse producten.":"Ingrediënten gaan naar de lijst, omgerekend naar personen. Meer keren = ook de dagen erna, ingrediënten tellen één keer."});
-$("f-rec").onsubmit=async e=>{e.preventDefault();if(!db)return msg("m-rec","Nog niet verbonden.",false);
-  const dag=$("rec-dag").value;if(!dag)return msg("m-rec","Kies een dag.",false);
-  const met=document.querySelector("input[name=wl]:checked").value==="met",keer=+$("rec-keer").value,moment=$("rec-mom").value,pers=Math.max(1,parseInt($("rec-pers").value)||4);
-  const b=e.submitter;
-  if(bron()==="eigen"){const naam=$("rec-naam").value.trim();if(!naam)return msg("m-rec","Geef de maaltijd een naam.",false);
-    b.disabled=true;
-    try{await setMeal(dag,{maaltijd:naam,moment,personen:pers,opLijst:false,status:"klaar"},keer);$("rec-naam").value="";$("rec-keer").value="1";syncChips();
-      msg("m-rec",naam+" staat in het menu"+(met?". Voeg de ingrediënten toe via Losse producten.":", zonder winkellijst."))}
-    catch(err){msg("m-rec","Opslaan lukte niet. Probeer opnieuw.",false)}b.disabled=false;return}
-  const r=S.recepten.find(x=>x.id===$("rec-sel").value);if(!r)return msg("m-rec","Kies een recept.",false);
-  b.disabled=true;
-  try{await planRecipe(r,{dag,moment,keer,met,pers});
-    msg("m-rec",r.naam+" staat in het menu"+(met?(r.ingredienten||[]).length?" en de ingrediënten op de lijst.":". Claude haalt de ingrediënten nog op.":", zonder winkellijst."));
-    $("rec-sel").value="";$("rec-keer").value="1";syncChips();
-  }catch(err){msg("m-rec","Opslaan lukte niet. Probeer opnieuw.",false)}b.disabled=false};
 
-$("f-schrap").onsubmit=async e=>{e.preventDefault();if(!db)return msg("m-schrap","Nog niet verbonden.",false);
-  const txt=$("schrap").value.trim();if(!txt)return;const b=e.submitter;b.disabled=true;msg("m-schrap","Bezig…");$("undo").hidden=true;
-  try{
-    if(!sample){await db.collection("inbox").doc(uid()).set({type:"schrap",tekst:txt,status:"nieuw",at:Date.now()});$("schrap").value="";msg("m-schrap","Doorgegeven aan Claude, wordt bij de volgende verwerking geschrapt.");fire(true);b.disabled=false;return}
-    const lijst=S.items.map(i=>({id:i.id,naam:i.naam,hoeveelheid:i.hoeveelheid}));
-    const r=await sample.json("Je beheert een boodschappenlijst. Lijst (JSON): "+JSON.stringify(lijst)+"\nVerzoek van de gebruiker: "+JSON.stringify(txt)+"\nBepaal per bedoeld artikel of het helemaal weg moet of dat er maar een deel af moet. Antwoord alleen met {\"acties\":[{\"id\":\"...\",\"aftrek\":\"2 st\" of null,\"nieuwe_hoeveelheid\":\"...\" of null}],\"niet_gevonden\":[\"...\"]}. aftrek = de hoeveelheid die de gebruiker noemt om te schrappen (null als het hele artikel weg mag, bv. 'de mango mag weg'). nieuwe_hoeveelheid = wat overblijft na aftrekken, of null als er niets overblijft. Noemt de gebruiker een aantal, dan is dat bijna altijd een gedeeltelijke aftrek. Neem alleen artikels op die duidelijk bedoeld zijn.",{modelTier:"quick"});
-    const acties=(r&&Array.isArray(r.acties)?r.acties:[]).filter(a=>a&&S.items.some(i=>i.id===a.id));
-    lastDeleted=[];const weg=[],minder=[],twijfel=[];
-    for(const a of acties){const it=S.items.find(i=>i.id===a.id);
-      if(a.aftrek==null||a.aftrek===""){lastDeleted.push(it);await db.collection("items").doc(it.id).delete();weg.push(it.naam);continue}
-      const rest=subQ(it.hoeveelheid,String(a.aftrek)),nieuw=rest.ok?rest.q:(a.nieuwe_hoeveelheid||null);
-      if(rest.ok&&rest.q===null){lastDeleted.push(it);await db.collection("items").doc(it.id).delete();weg.push(it.naam);continue}
-      if(!nieuw){twijfel.push(it.naam);continue}
-      lastDeleted.push(it);await db.collection("items").doc(it.id).update({hoeveelheid:nieuw,at:Date.now()});minder.push(it.naam+" → "+nieuw)}
-    const nf=r&&Array.isArray(r.niet_gevonden)&&r.niet_gevonden.length?" Niet gevonden: "+r.niet_gevonden.join(", ")+".":"";
-    const tw=twijfel.length?" Kon niet aftrekken, niets gewijzigd: "+twijfel.join(", ")+".":"";
-    msg("m-schrap",(weg.length?"Geschrapt: "+weg.join(", ")+". ":"")+(minder.length?"Verminderd: "+minder.join(", ")+".":"")+(!weg.length&&!minder.length?"Niets geschrapt.":"")+nf+tw,!!lastDeleted.length);
-    $("undo").hidden=!lastDeleted.length;$("schrap").value="";
-  }catch(err){msg("m-schrap",err&&err.code==="rate_limited"?"Even te veel verzoeken, probeer zo opnieuw.":"Schrappen lukte niet. Probeer opnieuw.",false)}b.disabled=false};
-$("undo").onclick=async()=>{for(const i of lastDeleted){const{id,...d}=i;await db.collection("items").doc(id).set(d)}msg("m-schrap","Teruggezet.");$("undo").hidden=true;lastDeleted=[]};
+// Eén venster voor toevoegen en schrappen (22/12); elke regel telt apart. "kiwi mag weg", "schrap 2 bananen" en "we hebben nog selder" schrappen, al de rest is toevoegen.
+const SCHRAP=/\b(schrap(pen)?|verwijder(en)?|weg|niet (meer )?nodig)\b|\bheb(ben)? (nog|al|genoeg)\b/i;
+function leesBalk(txt){const weg=SCHRAP.test(txt);
+  if(weg)txt=txt.replace(/^\s*(schrap|verwijder|(we|wij|ik) heb(ben)? (nog |al )?(genoeg )?)\s*/i,"").replace(/\s+(mag|mogen|moet|moeten|kan|kunnen|is|zijn)?\s*(er )?(weg|niet (meer )?nodig)\s*[.!]?\s*$/i,"").replace(/ en /gi,",");
+  return{weg,stuks:txt.split(/\n+|,(?!\d)|(?<!\d),/).map(p=>p.trim().replace(/^(de|het|een) /i,"")).filter(Boolean).map(splitIng)}}
+// Artikels op de lijst die bij een naam passen: exact (ook enkelvoud/meervoud), anders waarvan de naam de tekst bevat.
+const treffers=n=>{const L=opLijst(),x=L.filter(i=>same(i.naam,n));return x.length?x:n.length>1?L.filter(i=>String(i.naam).toLowerCase().includes(n.toLowerCase())):[]};
+let tips=[];
+const regels=()=>$("prod").value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+function renderTips(){const R=regels(),n=R.filter(x=>leesBalk(x).weg).length,{weg,stuks}=leesBalk(R.length===1?R[0]:"");tips=[];
+  if(stuks.length===1){const{naam,hoeveelheid:q}=stuks[0],T=treffers(naam),exact=T.length&&same(T[0].naam,naam);
+    for(const i of T.slice(0,3)){const nu=i.hoeveelheid||"geen aantal";
+      if(weg){const r=q?subQ(i.hoeveelheid,q):{ok:true,q:null};tips.push({n:i.naam+(r.q?" verminderen":" schrappen"),sub:r.ok?r.q?"Nu: "+nu:"Je kunt dit ongedaan maken":"Kan "+q+" niet aftrekken van "+nu,q:r.q?"wordt "+r.q:"",doe:r.ok?()=>balkSchrap([[i,q]]):null})}
+      else tips.push({n:i.naam,sub:"Staat al op de lijst: "+nu,q:q?"wordt "+addQ(i.hoeveelheid,koopQ(i.naam,q)):"aanpassen",doe:q?()=>balkErbij([{naam:i.naam,hoeveelheid:q}]):()=>toonItem(i)})}
+    if(!weg&&!exact&&naam)tips.unshift({n:naam.charAt(0).toUpperCase()+naam.slice(1),sub:"Als nieuw artikel toevoegen",q:q||"",doe:()=>$("f-prod").requestSubmit()});
+    if(weg&&!T.length&&naam)tips.push({n:naam,sub:"Staat niet op de lijst",q:"",doe:null})}
+  $("tips").innerHTML=tips.map((t,k)=>'<button type="button" data-tip="'+k+'"'+(t.doe?"":" disabled")+"><span><b>"+esc(t.n)+"</b><small>"+esc(t.sub)+"</small></span><em>"+esc(t.q)+"</em></button>").join("");
+  $("prod-go").textContent=!n?"Op de lijst zetten":n===R.length?"Schrappen":"Toevoegen en schrappen"}
+const balkKlaar=(t,ok=true)=>{$("prod").value="";renderTips();msg("m-prod",t,ok);$("undo").hidden=!vorige.length};
+function toonItem(i){$("dlg-prod").close();openItem=i.id;catF="";balkKlaar("");renderList();const e=$("list").querySelector('[data-open="'+CSS.escape(i.id)+'"]');if(e)e.scrollIntoView({block:"center"})}
+async function balkErbij(L){vorige=[];const log=await addItems(L,"los");
+  balkKlaar(log.length===1?log[0].naam+" staat op de lijst"+(log[0].hoeveelheid?" (+ "+log[0].hoeveelheid+")":"")+".":log.length+" artikels op de lijst gezet.")}
+// L = [[artikel, af te trekken hoeveelheid of ""]]
+async function balkSchrap(L,extra=""){vorige=[];const weg=[],minder=[],niet=[];
+  for(const[i,q,nieuw]of L){const r=q?subQ(i.hoeveelheid,q):{ok:true,q:null},rest=r.ok?r.q:nieuw||undefined;
+    if(rest===undefined){niet.push(i.naam);continue}
+    vorige.push({...i});if(rest===null){await schrapItem(i);weg.push(i.naam)}else{await zetQ(i,rest);minder.push(i.naam+" → "+rest)}}
+  balkKlaar((weg.length?"Geschrapt: "+weg.join(", ")+". ":"")+(minder.length?"Verminderd: "+minder.join(", ")+". ":"")+(niet.length?"Kon niet aftrekken, niets gewijzigd: "+niet.join(", ")+". ":"")+(weg.length+minder.length?"":"Niets geschrapt. ")+extra,!!vorige.length)}
+const balkFout=err=>msg("m-prod",err&&err.code==="rate_limited"?"Even te veel verzoeken, probeer zo opnieuw.":"Opslaan lukte niet. Probeer opnieuw.",false);
+$("prod").oninput=()=>{msg("m-prod","");$("undo").hidden=true;renderTips()};
+$("open-prod").onclick=()=>{vorige=[];balkKlaar("");$("dlg-prod").showModal();$("prod").focus()};
+$("dlg-prod").addEventListener("click",e=>{if(e.target===$("dlg-prod")||e.target.closest("[data-close]"))$("dlg-prod").close()});
+$("tips").onclick=async e=>{const b=e.target.closest("[data-tip]"),t=b&&tips[b.dataset.tip];if(!t||!t.doe)return;if(!db)return msg("m-prod","Nog niet verbonden.",false);try{await t.doe()}catch(err){balkFout(err)}};
+$("undo").onclick=async()=>{const L=vorige;vorige=[];$("undo").hidden=true;try{await zetTerug(L);msg("m-prod","Teruggezet.")}catch(err){balkFout(err)}};
+$("f-prod").onsubmit=async e=>{e.preventDefault();if(!db)return msg("m-prod","Nog niet verbonden.",false);
+  const R=regels(),b=$("prod-go");if(!R.length||b.disabled)return;const weg=R.filter(x=>leesBalk(x).weg),bij=R.filter(x=>!leesBalk(x).weg);b.disabled=true;msg("m-prod","Bezig…");
+  try{let t="";
+    if(bij.length){await balkBij(bij.join("\n"));t=$("m-prod").textContent;if(weg.length)$("prod").value=weg.join("\n")}// lukt het schrappen niet, dan blijft enkel dat staan
+    if(weg.length){await balkWeg(weg);if(t)$("m-prod").textContent=t+" "+$("m-prod").textContent}
+  }catch(err){balkFout(err)}b.disabled=false};
+// Staat alles duidelijk op de lijst, dan is Claude niet nodig.
+async function balkBij(txt){const{stuks}=leesBalk(txt);
+  let items=stuks.length&&stuks.every(p=>{const t=treffers(p.naam);return t.length===1&&same(t[0].naam,p.naam)})?stuks:null;
+  if(!items&&sample){try{const r=await sample.json("Zet deze boodschappen om naar JSON. Antwoord alleen met {\"items\":[{\"naam\":\"...\",\"hoeveelheid\":\"...\",\"categorie\":\"...\"}]}. Categorie is exact één van: "+CATS.join(", ")+". Hoeveelheid zoals '8 st', '1 kg' of leeg. Naam in het Nederlands met hoofdletter. Behoud merknamen. Tekst:\n"+txt,{modelTier:"quick"});items=r&&Array.isArray(r.items)&&r.items.filter(i=>i&&i.naam)}catch(err){}}
+  if(!items||!items.length)items=stuks.map(p=>({...p,naam:p.naam.charAt(0).toUpperCase()+p.naam.slice(1),categorie:"Overige"}));
+  await balkErbij(items)}
+async function balkWeg(R){const stuks=R.flatMap(x=>leesBalk(x).stuks),T=stuks.map(p=>treffers(p.naam)),txt=R.join("\n");
+  if(stuks.length&&T.every(t=>t.length===1))return balkSchrap(T.map((t,k)=>[t[0],stuks[k].hoeveelheid]));
+  if(!sample){await db.collection("inbox").doc(uid()).set({type:"schrap",tekst:txt,status:"nieuw",at:Date.now()});vorige=[];balkKlaar("Doorgegeven aan Claude, wordt bij de volgende verwerking geschrapt.");fire();return}
+  const lijst=opLijst().map(i=>({id:i.id,naam:i.naam,hoeveelheid:i.hoeveelheid}));
+  const r=await sample.json("Je beheert een boodschappenlijst. Lijst (JSON): "+JSON.stringify(lijst)+"\nVerzoek van de gebruiker: "+JSON.stringify(txt)+"\nBepaal per bedoeld artikel of het helemaal weg moet of dat er maar een deel af moet. Antwoord alleen met {\"acties\":[{\"id\":\"...\",\"aftrek\":\"2 st\" of null,\"nieuwe_hoeveelheid\":\"...\" of null}],\"niet_gevonden\":[\"...\"]}. aftrek = de hoeveelheid die de gebruiker noemt om te schrappen (null als het hele artikel weg mag, bv. 'de mango mag weg'). nieuwe_hoeveelheid = wat overblijft na aftrekken, of null als er niets overblijft. Noemt de gebruiker een aantal, dan is dat bijna altijd een gedeeltelijke aftrek. Neem alleen artikels op die duidelijk bedoeld zijn.",{modelTier:"quick"});
+  const L=(r&&Array.isArray(r.acties)?r.acties:[]).map(a=>a&&[S.items.find(i=>i.id===a.id),a.aftrek==null?"":String(a.aftrek),a.nieuwe_hoeveelheid]).filter(a=>a&&a[0]),nf=r&&Array.isArray(r.niet_gevonden)?r.niet_gevonden:[];
+  await balkSchrap(L,nf.length?"Niet gevonden: "+nf.join(", ")+".":"")}
 
 // Hele winkellijst wissen: tweede tik bevestigt.
 $("wipe").onclick=async()=>{const b=$("wipe");if(!S.items.length)return;
@@ -1107,34 +1134,62 @@ $("wipe").onclick=async()=>{const b=$("wipe");if(!S.items.length)return;
 $("clear").onclick=async()=>{for(const i of S.items.filter(i=>i.gekocht))await db.collection("items").doc(i.id).delete()};
 
 // Start Claude meteen via de geplande taak; geeft {ok, reden} terug.
-async function fire(quiet,text){
+async function fire(){
   if(!mcp)mcp=await claude.use("mcp");
   if(!mcp)return{ok:false,reden:"de koppeling met Claude Code is niet beschikbaar in deze weergave (mcp)"};
   if(!S.cfg.triggerId)return{ok:false,reden:"geen taak-id gevonden"};
   try{await mcp.callTool("Claude Code Remote","fire_trigger",{trigger_id:S.cfg.triggerId});
     // Markeer wat nu klaarstaat als gestart, zodat andere open apps Claude niet nog eens starten.
     const nu=Date.now();for(const x of S.inbox)if(x.status==="nieuw")db.collection("inbox").doc(x.id).update({gestartOm:nu,pogingen:(x.pogingen||0)+1}).catch(()=>{});
-    if(!quiet)msg("m-fire","Claude is gestart, dit duurt enkele minuten.");return{ok:true}}
-  catch(err){const r=[err&&err.code,err&&err.message].filter(Boolean).join(": ").slice(0,200)||"onbekende fout";console.warn("fire_trigger",err);if(!quiet)msg("m-fire","Starten lukte niet ("+r+"). De opdracht blijft klaarstaan; Claude start zodra de app opnieuw geopend wordt op een toestel met Claude-koppeling.",false);return{ok:false,reden:r}}
+    return{ok:true}}
+  catch(err){const r=[err&&err.code,err&&err.message].filter(Boolean).join(": ").slice(0,200)||"onbekende fout";console.warn("fire_trigger",err);return{ok:false,reden:r}}
 }
-$("fire").onclick=()=>fire(false);
 // Start Claude meteen voor een recept en toon altijd of dat lukte (voorheen stil, zie wens Arsene 8/12).
-async function fireNow(){toast("Claude haalt de ingrediënten op…");const r=await fire(true);
+async function fireNow(){toast("Claude haalt de ingrediënten op…");const r=await fire();
   toast(r.ok?"Claude is gestart: de ingrediënten verschijnen binnen enkele minuten.":"Claude kon niet meteen starten ("+r.reden+"). Het recept blijft klaarstaan en wordt verwerkt zodra de app Claude kan starten.",!r.ok)}
 function toast(t,err){const el=$("toast");el.textContent=t;el.className="toast show"+(err?" err":"");clearTimeout(el._t);el._t=setTimeout(()=>el.className="toast",err?9000:5000)}
-// De link opent Collect&Go; tegelijk krijgt Claude de opdracht en wordt Claude meteen gestart.
-$("kar").addEventListener("click",async e=>{if(!db){e.preventDefault();return msg("m-kar","Nog niet verbonden.",false)}
-  const open=S.items.filter(i=>!i.gekocht).length;if(!open){e.preventDefault();return msg("m-kar","De lijst is leeg.",false)}
-  if(S.inbox.some(x=>x.type==="winkelkar"&&x.status==="nieuw"))return msg("m-kar","Claude heeft deze opdracht al gekregen.");
-  msg("m-kar","Claude starten…");
-  try{const id=uid();await db.collection("inbox").doc(id).set({type:"winkelkar",aantal:open,status:"nieuw",at:Date.now()});
-    const f=await fire(true,"WINKELKAR: de knop 'Claude mag de winkelkar vullen' is ingedrukt (inbox "+id+"). Vul nu de Collect&Go-winkelkar.");
-    await db.collection("inbox").doc(id).update({gestart:f.ok,reden:f.ok?"":String(f.reden).slice(0,200)});
-    msg("m-kar",f.ok?"Claude is gestart en vult de winkelkar ("+open+" artikels). Je krijgt bericht in de chat zodra je kunt nakijken.":"Claude kon niet meteen gestart worden ("+f.reden+"). De opdracht staat klaar en wordt opgepikt zodra de app Claude kan starten.",f.ok)}
-  catch(err){msg("m-kar","Doorgeven aan Claude lukte niet. Probeer opnieuw.",false)}});
+// Nakijken vóór de kar, daarna de voortgang (22/12). De starttaak schrijft in het inbox-doc: status, gedaan (getal), bezigMet (tekst), meldingen (teksten), resultaat.
+const karJob=()=>{const j=S.inbox.filter(x=>x.type==="winkelkar"&&x.status!=="geannuleerd").sort((a,b)=>(b.at||0)-(a.at||0))[0];return j&&Date.now()-(j.at||0)<864e5?j:null};
+let karNieuw=false,karVraag=new Map();// karVraag: id -> hoeveelheid bij openen, zodat gekozen artikels zichtbaar blijven
+const karLoopt=j=>j&&(j.status==="nieuw"||j.status==="bezig");
+// Zitten er gewichten in de hoeveelheid, stel die voor; anders 1, 2 of 3 stuks.
+const karOpties=q=>{const d=String(q||"").split(" + ").filter(p=>{const x=qp(p);return x&&!CNT.includes(x.u)});return d.length?[...new Set(d.flatMap(p=>[p,mulQ(p,2)]))].slice(0,3):["1 st","2 st","3 st"]};
+const karStappen=n=>'<ol class="kst">'+["Jullie kijken na","Claude vult de kar","Jij kiest en betaalt"].map((t,i)=>'<li class="'+(i<=n?"ok":"")+'"'+(i===n?' aria-current="step"':"")+">"+t+"</li>").join("")+"</ol>";
+function renderKar(){const j=karJob(),b=$("kar");
+  b.textContent=!j?"Nakijken":karLoopt(j)?Number.isFinite(j.gedaan)?"Kar: "+j.gedaan+" van "+j.aantal:"Claude vult…":j.status==="klaar"?"Kar gevuld":"Nakijken";
+  if(!$("dlg-kar").open)return;
+  const kop=t=>'<div class="kkop"><button type="button" class="ghost rond" data-kx aria-label="Terug naar de lijst">‹</button><h2 id="kar-t">'+t+"</h2></div>",fk=document.activeElement&&document.activeElement.dataset.fk;
+  const site='<a class="btn ghost" href="https://www.collectandgo.be/nl/home" target="_blank" rel="noopener">Collect&amp;Go openen</a>';
+  if(j&&!karNieuw){const af=j.status==="klaar"||j.status==="fout",oud=Date.now()-(j.gestartOm||j.at||0),M=Array.isArray(j.meldingen)?j.meldingen:[];
+    $("kar-b").innerHTML=kop({nieuw:"Opdracht doorgegeven",bezig:"Claude vult de kar",klaar:"De kar is gevuld",fout:"De kar is niet gevuld"}[j.status]||"Claude vult de kar")+karStappen(j.status==="klaar"?2:1)+'<div class="kmid">'+
+      (af?"":'<section>'+(Number.isFinite(j.gedaan)?'<p class="kgr">'+j.gedaan+" <small>van "+esc(j.aantal)+' in de kar</small></p><progress max="'+esc(j.aantal)+'" value="'+j.gedaan+'"></progress>':"")+
+        "<p>"+(j.status==="nieuw"?j.gestart===false?"Claude kon niet meteen starten"+(j.reden?" ("+esc(j.reden)+")":"")+". De opdracht blijft klaarstaan.":"Claude wordt gestart, dat duurt even.":(j.bezigMet?"Nu bezig met "+esc(j.bezigMet)+". ":"Claude is bezig met "+esc(j.aantal)+" artikels. ")+"Je mag deze app sluiten, maar laat Chrome op de computer open.")+"</p></section>")+
+      (M.length?"<section><h3>Straks zelf nakijken</h3><ul>"+M.map(m=>"<li>"+esc(m)+"</li>").join("")+"</ul></section>":"")+
+      (af?'<section class="kres"><p>'+esc(j.resultaat||"Geen verslag.")+"</p></section>":"")+"</div>"+
+      '<div class="kvoet"><p>Afhaalmoment kiezen en betalen doe je zelf.</p>'+site+(af?'<button type="button" class="ghost" data-kopnieuw>Opnieuw laten vullen</button>':j.status==="nieuw"&&(j.gestart===false||oud>9e5)?'<button type="button" class="ghost" data-kstart>Nu starten</button>':j.status==="bezig"&&oud>36e5?'<button type="button" class="ghost" data-kvast>Zit Claude vast? Opnieuw beginnen</button>':"")+'<div class="msg" id="m-k" role="status"></div></div>'}
+  else{const L=opLijst(),V=L.filter(i=>karVraag.has(i.id)),over=V.filter(i=>onduidelijk(i.hoeveelheid)).length,ok=L.length-V.length;
+    $("kar-b").innerHTML=kop("Klaar voor de kar?")+karStappen(0)+'<div class="kmid">'+
+      (V.length?'<section><h3 aria-live="polite">'+(over?"Hoeveel hiervan? Nog "+over+" te kiezen":"Alles heeft een hoeveelheid")+"</h3>"+V.map(i=>{const oud=karVraag.get(i.id);return '<div class="kq"><span><b>'+esc(i.naam)+"</b><small>"+(oud?"Was: "+esc(oud):esc(i.categorie||""))+"</small></span>"+karOpties(oud).map(o=>chip('data-kq="'+esc(o)+'" data-id="'+esc(i.id)+'" data-fk="'+esc(i.id+o)+'" aria-label="'+esc(i.naam+": "+o)+'"',i.hoeveelheid===o,esc(o.replace(/ st$/,"")))).join("")+"</div>"}).join("")+"</section>":"")+
+      '<section class="kok">✓ <b>'+(L.length?ok+(ok===1?" artikel is":" artikels zijn")+" duidelijk":"De lijst is leeg")+"</b></section></div>"+
+      '<div class="kvoet"><p>'+(over?"Kies je niets, dan neemt Claude er 1.":"Claude neemt eerst huismerken en jullie vaste keuzes.")+'</p><button type="button" data-kgo'+(L.length?"":" disabled")+'>Claude mag de kar vullen</button><div class="msg" id="m-k" role="status"></div></div>'}
+  if(fk){const e=$("kar-b").querySelector('[data-fk="'+CSS.escape(fk)+'"]');if(e)e.focus({preventScroll:true})}}
+const karStart=()=>{karNieuw=true;karVraag=new Map(opLijst().filter(i=>onduidelijk(i.hoeveelheid)).map(i=>[i.id,i.hoeveelheid||""]))};
+$("kar").onclick=()=>{if(!db)return msg("m-kar","Nog niet verbonden.",false);if(karJob())karNieuw=false;else karStart();$("dlg-kar").showModal();renderKar()};
+$("kar-b").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  try{
+    if("kx" in d)$("dlg-kar").close();
+    if(d.kq){const i=S.items.find(x=>x.id===d.id);if(i)await zetQ(i,i.hoeveelheid===d.kq?karVraag.get(i.id):d.kq)}
+    if("kopnieuw" in d){karStart();renderKar();$("kar-b").scrollTop=0}
+    if("kvast" in d){const j=karJob();j.status="fout";await db.collection("inbox").doc(j.id).update({status:"fout",resultaat:"Gestopt vanuit de app omdat Claude vastzat."});karStart();renderKar()}
+    if("kstart" in d){b.disabled=true;const f=await fire();if(f.ok){const j=karJob();if(j)await db.collection("inbox").doc(j.id).update({gestart:true,reden:""})}else msg("m-k","Starten lukte niet ("+f.reden+").",false);b.disabled=false}
+    if("kgo" in d){if(karLoopt(karJob())){karNieuw=false;return renderKar()}
+      b.disabled=true;msg("m-k","Claude starten…");const id=uid(),doc={type:"winkelkar",aantal:opLijst().length,status:"nieuw",at:Date.now()};
+      await db.collection("inbox").doc(id).set(doc);if(!S.inbox.some(x=>x.id===id))S.inbox.push({id,...doc});karNieuw=false;renderKar();
+      const f=await fire();await db.collection("inbox").doc(id).update({gestart:f.ok,reden:f.ok?"":String(f.reden).slice(0,200)})}
+  }catch(err){b.disabled=false;if($("m-k"))msg("m-k","Opslaan lukte niet. Probeer opnieuw.",false)}};
 $("kar-test").onclick=async()=>{msg("m-kar","Verbinding testen…");if(!mcp)mcp=await claude.use("mcp");
   if(!mcp)return msg("m-kar","Geen koppeling: deze weergave kan Claude niet rechtstreeks starten.",false);
-  try{const f=await fire(true,"Verbindingstest vanuit de app: niets te doen als de inbox leeg is.");msg("m-kar",f.ok?"Verbinding werkt: Claude werd echt gestart.":"Starten mislukt: "+f.reden,f.ok)}
+  try{const f=await fire();msg("m-kar",f.ok?"Verbinding werkt: Claude werd echt gestart.":"Starten mislukt: "+f.reden,f.ok)}
   catch(err){msg("m-kar","Test mislukt: "+((err&&(err.code||err.message))||"onbekende fout"),false)}};
 
 
@@ -1164,7 +1219,7 @@ async function bofFill(id,nr,cached){
     await db.collection("bofrost").doc(id).update(cached?{status:"klaar"}:{status:"fout",fout:"Niet gevonden op bofrost.be"})}
   catch(err){console.warn("bofrost opzoeken",err);
     if(cached)return db.collection("bofrost").doc(id).update({status:"klaar"});// eerder opgezochte gegevens volstaan
-    await db.collection("inbox").doc(uid()).set({type:"bofrost",bofrostId:id,nr,status:"nieuw",at:Date.now()});fire(true)}}
+    await db.collection("inbox").doc(uid()).set({type:"bofrost",bofrostId:id,nr,status:"nieuw",at:Date.now()});fire()}}
 async function bofAdd(nrIn,n){const nr=bofNr(nrIn);if(!nr)throw new Error("nr");n=Math.max(1,Math.min(99,parseInt(n)||1));
   const ex=S.bof.find(b=>b.nr===nr);
   if(ex){await db.collection("bofrost").doc(ex.id).update({aantal:(ex.aantal||1)+n,at:Date.now()});return {nr,n:(ex.aantal||1)+n,naam:ex.omschrijving}}
@@ -1206,18 +1261,19 @@ $("bof-done").onclick=async()=>{const b=$("bof-done");
   delete b.dataset.sure;b.textContent="Bestelling doorgegeven: lijst leegmaken";b.disabled=true;
   try{for(const x of S.bof)await db.collection("bofrost").doc(x.id).delete();msg("m-bofl","Bofrost-lijst leeggemaakt. De artikels staan bij Eerder besteld.")}catch(err){msg("m-bofl","Leegmaken lukte niet volledig.",false)}b.disabled=false};
 
+render();
 (async()=>{
   const timer=setTimeout(()=>{$("status").textContent="Laden duurt lang. Ben je aangemeld bij Claude?"},10000);
   db=await claude.use("db");
   if(!db){clearTimeout(timer);$("status").textContent="Meld je aan bij Claude om de lijst te zien en aan te vullen.";return}
   const listen=(col,key)=>db.collection(col).onSnapshot(s=>{clearTimeout(timer);$("status").textContent="";S[key]=s.docs.map(d=>({id:d.id,...d.data()}));render();if(key==="inbox")oppikken()},()=>{clearTimeout(timer);$("status").textContent="Kan de gegevens niet laden."});
   listen("items","items");listen("menu","menu");listen("inbox","inbox");listen("recepten","recepten");listen("categorieen","cats");listen("bofrost","bof");listen("bofrostArt","bofArt");
-  db.doc("config/app").onSnapshot(s=>{S.cfg=s.exists?s.data():{};$("fire").hidden=!(mcp&&S.cfg.triggerId);oppikken()},()=>{});
+  db.doc("config/app").onSnapshot(s=>{S.cfg=s.exists?s.data():{};oppikken()},()=>{});
   // Instellingen (mappen, verbinding) alleen voor eigenaar/bewerkers; de db-regels dwingen dit ook af.
   claude.use("user").then(async u=>{document.body.classList.toggle("is-beheer",!!(u&&await u.canEdit()))});
   claude.use("sample").then(s=>{sample=s});
   claude.use("assets").then(a=>{assets=a;$("v-foto-box").hidden=!a});
-  claude.use("mcp").then(m=>{mcp=m;$("fire").hidden=!(mcp&&S.cfg.triggerId);oppikken()});
+  claude.use("mcp").then(m=>{mcp=m;oppikken()});
 })();
 // Geen uurlijkse taak meer (wens Arsene 14/12). Wie geen betaald Claude-account heeft (partner) kan Claude niet starten: elke open app die dat wel kan,
 // start Claude zodra zo'n opdracht 20 s onopgepikt in de inbox staat, en bij openen voor opdrachten die blijven liggen. Mislukte runs: opnieuw na 15 min.
@@ -1225,7 +1281,7 @@ $("bof-done").onclick=async()=>{const b=$("bof-done");
 let pikT=null;
 function oppikken(){if(!db||!mcp||!S.cfg.triggerId)return;clearTimeout(pikT);const nu=Date.now();
   const open=S.inbox.filter(x=>x.status==="nieuw"&&(x.pogingen||0)<3),klaar=open.filter(x=>x.gestartOm?nu-x.gestartOm>900000:nu-(x.at||0)>20000);
-  if(klaar.length){for(const x of klaar)x.gestartOm=nu;fire(true).then(r=>r.ok&&toast("Claude verwerkt "+klaar.length+" opdracht(en) die klaarstonden."))}
+  if(klaar.length){for(const x of klaar)x.gestartOm=nu;fire().then(r=>r.ok&&toast("Claude verwerkt "+klaar.length+" opdracht(en) die klaarstonden."))}
   else if(open.some(x=>!x.gestartOm))pikT=setTimeout(oppikken,21000)}
 // Altijd-open app (Raspberry Pi, 15/12): elke minuut nakijken, zodat een mislukte run na 15 min opnieuw start. Max 3 pogingen per opdracht, zodat een vastgelopen opdracht geen tokens blijft kosten.
 setInterval(oppikken,60000);
