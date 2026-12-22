@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Winkel en menu</title>
-<meta name="claude:search" content="Een gedeelde app voor de wekelijkse boodschappenlijst en het weekmenu. Je voegt producten toe of schrapt ze in gewone taal via één balk. De lijst staat per afdeling, met één lijn per artikel. Vóór Claude de Collect&amp;Go-kar vult, kijk je na wat nog geen hoeveelheid heeft, en daarna volg je de voortgang. In het weekmenu vul je lege avonden met één tik, en recepten zoek je op naam of map en plan je op één of meer dagen.">
+<meta name="claude:search" content="Een gedeelde app voor de wekelijkse boodschappenlijst en het weekmenu. Je voegt producten toe of schrapt ze in gewone taal in één venster. De lijst staat per afdeling, met één lijn per artikel. Vóór Claude de Collect&amp;Go-kar vult, kijk je na wat nog geen hoeveelheid heeft, en daarna volg je de voortgang. In het weekmenu vul je lege avonden met één tik, en recepten zoek je op naam of map en plan je op één of meer dagen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap" rel="stylesheet">
 <style>
@@ -68,8 +68,6 @@ button:disabled{opacity:.5}
 .day.today .d{color:var(--red)}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .bar button{margin-top:0}
-.pending{background:var(--card);border-left:4px solid var(--red);border-radius:10px;padding:12px 14px;margin-bottom:16px}
-.pending ul{margin:6px 0 0;padding-left:20px;font-size:14px}
 .empty-state{color:var(--mut);padding:30px 0;text-align:center}
 #status{font-size:14px;color:var(--mut);margin-bottom:12px}
 dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:88vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -122,7 +120,7 @@ nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));tran
 nav a{color:var(--mut);font-size:11px;font-weight:600;padding:6px 2px;border-radius:24px;opacity:1}
 nav a[aria-current=page]{background:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.14));color:var(--red);box-shadow:0 2px 8px rgba(0,0,0,.08)}
 main{padding:8px 16px 120px}
-.card,.pending,.acts{border-radius:24px;padding:18px;background:var(--card);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border:1px solid light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));box-shadow:0 6px 24px rgba(0,0,0,.06)}
+.card,.acts{border-radius:24px;padding:18px;background:var(--card);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border:1px solid light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));box-shadow:0 6px 24px rgba(0,0,0,.06)}
 .card h2{font-weight:700}
 button,a.btn{border-radius:99px;padding:10px 22px;font-weight:600}
 button.ghost{background:var(--chip);border:1px solid var(--line);color:var(--ink)}
@@ -180,7 +178,7 @@ button.wide{width:100%;min-height:52px;font-size:17px;margin-top:16px}
 /* Kleur "munt" (Arsene 8/12): licht = munt minimal; donker = zachte leisteen met muntgloed, extra glazig */
 :root{--bg:light-dark(#fafafa,#1b2328);--card:light-dark(rgba(255,255,255,.62),rgba(255,255,255,.07));--ink:light-dark(#1d1d1f,#eef3f2);--mut:light-dark(#6e6e73,#a3b1b0);--line:light-dark(rgba(60,60,67,.12),rgba(255,255,255,.12));--red:light-dark(#159a8c,#3cc9b6);--grn:light-dark(#159a8c,#3cc9b6);--chip:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.09))}
 body{background:radial-gradient(60vmax 60vmax at 0% 0%,light-dark(#e0f2ef,#2c4a4a),transparent 60%),radial-gradient(55vmax 55vmax at 100% 30%,light-dark(#f1f1f3,#2e3a52),transparent 60%),radial-gradient(50vmax 50vmax at 30% 100%,light-dark(#eaf4f1,#3a3550),transparent 60%),var(--bg)!important;background-attachment:fixed}
-.card,.pending,.acts,.item,.cell,.rcard,#list{background:var(--card)!important;backdrop-filter:blur(28px) saturate(1.8)!important;-webkit-backdrop-filter:blur(28px) saturate(1.8)!important;border:1px solid light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14))!important;box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.12)),0 8px 28px light-dark(rgba(20,60,60,.08),rgba(0,0,0,.25))!important}
+.card,.acts,.item,.cell,.rcard,#list{background:var(--card)!important;backdrop-filter:blur(28px) saturate(1.8)!important;-webkit-backdrop-filter:blur(28px) saturate(1.8)!important;border:1px solid light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14))!important;box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.12)),0 8px 28px light-dark(rgba(20,60,60,.08),rgba(0,0,0,.25))!important}
 nav{background:light-dark(rgba(255,255,255,.55),rgba(40,52,58,.45))!important;border:1px solid light-dark(rgba(255,255,255,.85),rgba(255,255,255,.16))!important;backdrop-filter:blur(30px) saturate(1.9)!important;-webkit-backdrop-filter:blur(30px) saturate(1.9)!important}
 nav a[aria-current=page]{background:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.16))!important}
 dialog{background:light-dark(rgba(255,255,255,.82),rgba(36,46,52,.78))!important;backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8);border:1px solid light-dark(rgba(255,255,255,.9),rgba(255,255,255,.14))}
@@ -350,8 +348,8 @@ header p{display:none}header h1{font-size:24px!important}
 body,h1,h2,h3,button,nav a,.cat,.seg span,.folder,.folder small,.rcard,.rcard small,a.btn,input,textarea,select,details.card summary,.wd,.cell .dn,.meal .mo,.modus a,.wtop b{font-family:"Roboto Flex",Roboto,system-ui,sans-serif!important}
 h1,h2,h3{letter-spacing:0;font-weight:700}
 body{background:var(--bg)!important}
-.card,.pending,.acts,.cell,.rcard,#list{background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important}
-.card,.pending,#list{border-radius:32px!important}
+.card,.acts,.cell,.rcard,#list{background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important}
+.card,#list{border-radius:32px!important}
 .item{background:var(--s2)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important;border-radius:22px!important}
 button,a.btn{border-radius:99px;box-shadow:none;color:var(--onp)}
 button.ghost,button.x,button.danger{box-shadow:none!important}
@@ -399,13 +397,16 @@ button.ghost{background:var(--chip)!important;color:var(--ink)!important;border:
 @media(min-width:900px){#list .catg{break-inside:avoid;padding:0!important}}
 /* balk */
 .wbar{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:4;margin-top:16px;padding:8px;border-radius:30px;background:var(--chip);box-shadow:0 6px 24px light-dark(rgba(0,40,30,.18),rgba(0,0,0,.5))}
-.wbtns{display:flex;gap:8px}#f-prod{flex:1;display:flex;gap:6px;position:relative}
-#f-prod textarea{min-height:50px;height:50px;padding:14px 54px 12px 18px;resize:none;line-height:1.4;border-radius:25px!important;background:var(--card)!important;white-space:nowrap;overflow:hidden;font-size:16px}
-#f-prod textarea::placeholder{color:var(--mut);opacity:1}
-#prod-go{position:absolute;right:4px;top:4px;margin:0;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;font-size:22px;line-height:1;background:var(--pc);color:var(--onpc)}
+.wbtns{display:flex;gap:8px}
+#open-prod{flex:1;margin:0;min-height:50px;padding:0 14px;font-size:15px;font-weight:700;background:var(--pc);color:var(--onpc)}
+#f-prod label{margin:8px 0 10px;font-weight:400;font-size:14px;color:var(--mut)}
+#f-prod textarea{min-height:150px;padding:16px 18px;font-size:18px;line-height:1.5}#f-prod textarea::placeholder{color:var(--mut);opacity:.75}
+#prod-go{width:100%;margin:8px 0 0;min-height:52px;font-size:16px;font-weight:700}
+#f-prod .msg{margin:0}#f-prod .msg:empty{display:none}#tips{margin-top:8px}
+@media(max-width:600px){#dlg-prod{width:100vw;max-width:none;margin:0 0 auto;border-radius:0 0 30px 30px!important}}
 #kar{margin:0;min-height:50px;padding:0 18px;font-size:15px;font-weight:700;white-space:nowrap}
 .wbar .msg{margin:0;padding:4px 10px 8px;background:none!important}.wbar .msg:empty{display:none}
-.bmsg{display:flex;align-items:center;gap:8px}.bmsg .msg{flex:1}.bmsg button{margin:0 0 8px;background:var(--card)!important;font-size:14px;padding:8px 14px}
+.bmsg{display:flex;align-items:center;gap:8px}.bmsg .msg{flex:1}.bmsg button{margin:0;font-size:14px;padding:8px 14px}
 #tips button{width:100%;margin:0 0 4px;min-height:54px;border-radius:22px;padding:6px 16px;background:none;color:var(--ink);display:flex;align-items:center;gap:12px;text-align:left}
 #tips button:first-child{background:var(--pc);color:var(--onpc)}#tips span{flex:1}#tips b,#tips small{display:block}#tips small{font-weight:400;font-size:13px}#tips em{font-style:normal;font-weight:700}
 /* kar */
@@ -479,12 +480,6 @@ button.ghost{background:var(--chip)!important;color:var(--ink)!important;border:
   <div id="status">Gegevens laden…</div>
 
   <section id="v-lijst" hidden>
-    <div class="pending" id="pend" hidden>
-      <strong>Wacht op Claude</strong>
-      <ul id="pend-list"></ul>
-      <button type="button" id="fire" hidden>Nu verwerken</button>
-      <div class="msg" id="m-fire" role="status"></div>
-    </div>
     <div class="wtop"><b id="count">0</b><span>nog te kopen<small>Colruyt Nossegem</small></span><button type="button" class="ghost rond" id="more" aria-label="Meer: lijst wissen, gekochte wissen" aria-expanded="false" aria-controls="more-m">⋯</button></div>
     <div class="bar" id="more-m" hidden>
       <button type="button" id="clear">Gekochte wissen</button>
@@ -495,9 +490,7 @@ button.ghost{background:var(--chip)!important;color:var(--ink)!important;border:
     <div id="list"></div>
     <div class="wbar">
       <div class="msg" id="m-kar" role="status"></div>
-      <div id="tips"></div>
-      <div class="bmsg"><div class="msg" id="m-prod" role="status"></div><button type="button" class="ghost" id="undo" hidden>Ongedaan maken</button></div>
-      <div class="wbtns"><form id="f-prod"><textarea id="prod" rows="1" autocomplete="off" enterkeyhint="send" aria-label="Toevoegen of schrappen" placeholder="Voeg toe of schrap…"></textarea><button id="prod-go" aria-label="Uitvoeren">＋</button></form><button type="button" id="kar">Nakijken</button></div>
+      <div class="wbtns"><button type="button" id="open-prod">＋ Toevoegen of schrappen</button><button type="button" id="kar">Nakijken</button></div>
     </div>
   </section>
 
@@ -554,6 +547,14 @@ button.ghost{background:var(--chip)!important;color:var(--ink)!important;border:
     <div class="msg" id="m-vast" role="status"></div>
   </form>
 </div></dialog>
+<dialog id="dlg-prod" aria-labelledby="prod-t"><button type="button" class="x dlg-close" data-close aria-label="Sluiten">×</button><div class="dlg-b"><form id="f-prod">
+  <h2 id="prod-t">Toevoegen of schrappen</h2>
+  <label for="prod">Typ gewoon wat erbij moet of weg mag. Meer artikels: elk op een nieuwe regel.</label>
+  <textarea id="prod" rows="5" autocomplete="off" placeholder="2 l melk&#10;8 tomaten&#10;kiwi mag weg"></textarea>
+  <div id="tips"></div>
+  <div class="bmsg"><div class="msg" id="m-prod" role="status"></div><button type="button" class="ghost" id="undo" hidden>Ongedaan maken</button></div>
+  <button id="prod-go">Op de lijst zetten</button>
+</form></div></dialog>
 <dialog id="dlg-kar" aria-labelledby="kar-t"><div class="dlg-b" id="kar-b"></div></dialog>
 <dialog id="dlg-plan" aria-labelledby="plan-t"><button type="button" class="x dlg-close" data-close aria-label="Sluiten">×</button><div class="dlg-b" id="plan-b"></div></dialog>
 <dialog id="dlg-bof" class="pop"><button type="button" class="x dlg-close" data-close aria-label="Sluiten">×</button><div class="dlg-b"><form id="f-bof">
@@ -682,13 +683,6 @@ function rij(i){const id=esc(i.id),n=esc(i.naam),los=!i.bron||i.bron==="los";
     (o?'<div class="lo"><span class="lv">'+(los?"Los toegevoegd":"Voor "+esc(i.bron))+'</span><button type="button" class="st" data-step="-1" data-id="'+id+'" data-fk="m'+id+'" aria-label="Minder '+n+'"'+(stepQ(i.hoeveelheid,-1)===null?" disabled":"")+'>−</button><button type="button" class="st" data-step="1" data-id="'+id+'" data-fk="p'+id+'" aria-label="Meer '+n+'">+</button><button type="button" class="st" data-del="'+id+'" aria-label="Schrap '+n+'">'+PRUL+"</button></div>":"")+"</div>"}
 $("cat-f").onclick=e=>{const b=e.target.closest("[data-cat]");if(b){catF=b.dataset.cat;renderList()}};
 $("more").onclick=()=>{const m=$("more-m");m.hidden=!m.hidden;$("more").setAttribute("aria-expanded",!m.hidden)};
-function renderPending(){
-  const job=karJob(),p=S.inbox.filter(x=>x.status==="nieuw"&&x!==job);
-  $("pend").hidden=!p.length;
-  $("pend-list").innerHTML=p.map(x=>"<li>"+esc(x.type==="recept"||x.type==="vast"?"Recept: "+(x.naam||x.url)+" ("+x.personen+" pers.)":x.type==="schrap"?"Schrappen: "+x.tekst:x.type==="winkelkar"?"Winkelkar vullen op Collect&Go ("+x.aantal+" artikels)":x.type==="bofrost"?"Bofrost-artikel "+x.nr+" opzoeken":"Producten: "+x.tekst)+"</li>").join("");
-  const fail=S.inbox.filter(x=>x.status==="fout"&&x.type!=="winkelkar");
-  if(fail.length)$("pend-list").innerHTML+=fail.map(x=>'<li>Niet gelukt: '+esc(x.naam||x.url||x.tekst||(x.nr?"Bofrost "+x.nr:""))+" — "+esc(x.resultaat)+"</li>").join(""),$("pend").hidden=false;
-}
 const MAAND=["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
 let weekStart=(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)})();
 const mealRec=x=>S.recepten.find(r=>r.id===x.receptId)||S.recepten.find(r=>r.naam===baseName(x.maaltijd));
@@ -804,7 +798,7 @@ function renderRecepten(){
   $("r-hint").hidden=!planVoor;if(planVoor)$("r-hint").innerHTML="<span>Kies een recept voor <b>"+dagLijst([planVoor.dag])+", "+(planVoor.mom==="Avondmaal"?"avond":planVoor.mom.toLowerCase())+'</b></span><button type="button" class="ghost" data-planx>Annuleren</button>';
   const q=$("r-q").value.trim().toLowerCase(),rs=S.recepten.filter(r=>(!openFolder||mapVan(r)===openFolder)&&String(r.naam).toLowerCase().includes(q)).sort((a,b)=>String(a.naam).localeCompare(b.naam));
   $("rlist").innerHTML=(openFolder&&openFolder!==NONE?'<div class="mapb beheer"><button type="button" class="ghost" data-mapedit>Map wijzigen</button><button type="button" class="ghost" data-mapdel>Map verwijderen</button></div>':"")+
-    (rs.map(r=>'<div class="rr" style="--fc:'+esc(catColor(r.categorie))+'"><button type="button" class="rb" data-rec="'+esc(r.id)+'">'+(r.foto?'<img src="'+esc(fotoUrl(r.foto))+'" alt="" loading="lazy">':'<span class="rl" aria-hidden="true">'+esc(String(r.naam||"?").trim().charAt(0).toUpperCase())+"</span>")+"<span><b>"+esc(r.naam)+"</b><small>"+(r.status==="verwerken"?"ingrediënten worden opgehaald":(r.ingredienten||[]).length+((r.ingredienten||[]).length===1?" ingrediënt":" ingrediënten"))+planTekst(r)+'</small></span></button><button type="button" class="plan" data-plan="'+esc(r.id)+'" aria-label="'+esc(r.naam)+' inplannen">Plan</button></div>').join("")
+    (rs.map(r=>'<div class="rr" style="--fc:'+esc(catColor(r.categorie))+'"><button type="button" class="rb" data-rec="'+esc(r.id)+'">'+(r.foto?'<img src="'+esc(fotoUrl(r.foto))+'" alt="" loading="lazy">':'<span class="rl" aria-hidden="true">'+esc(String(r.naam||"?").trim().charAt(0).toUpperCase())+"</span>")+"<span><b>"+esc(r.naam)+"</b><small>"+(r.status==="verwerken"?S.inbox.some(x=>x.receptId===r.id&&x.status==="fout")&&!S.inbox.some(x=>x.receptId===r.id&&x.status==="nieuw")?"ingrediënten ophalen lukte niet, kijk de link na":"ingrediënten worden opgehaald":(r.ingredienten||[]).length+((r.ingredienten||[]).length===1?" ingrediënt":" ingrediënten"))+planTekst(r)+'</small></span></button><button type="button" class="plan" data-plan="'+esc(r.id)+'" aria-label="'+esc(r.naam)+' inplannen">Plan</button></div>').join("")
       ||'<p class="empty-state">'+(S.recepten.length?"Geen recept gevonden.":"Nog geen recepten.")+" Tik op ＋ om er een toe te voegen.</p>");
 }
 const swatches=sel=>'<div class="sw" role="radiogroup" aria-label="Kleur">'+KLEUREN.map((k,i)=>'<label><input type="radio" name="kl" value="'+k+'"'+(k===sel?" checked":"")+' aria-label="Kleur '+(i+1)+'"><span style="--c:'+k+'"></span></label>').join("")+"</div>";
@@ -846,7 +840,7 @@ $("v-recepten").addEventListener("click",e=>{const b=e.target.closest("button");
   else if("planx" in d){planVoor=null;renderRecepten()}
   else if(d.plan)openPlan(S.recepten.find(r=>r.id===d.plan),planVoor);
   else if(d.rec)openRecept(d.rec)});
-const render=()=>{renderList();renderPending();renderMenu();renderStrip();renderRecepten();renderBof();renderKar()};
+const render=()=>{renderList();renderMenu();renderStrip();renderRecepten();renderBof();renderKar()};
 
 // Detailvenster
 const dlg=$("dlg");$("dlg-x").onclick=()=>dlg.close();
@@ -1078,7 +1072,7 @@ $("dd-prev").onclick=()=>openDag(ddOff-1);$("dd-next").onclick=()=>openDag(ddOff
 $("dd-grid").onclick=e=>{const b=e.target.closest("[data-pick]");if(!b||b.disabled)return;P.dagen.add(b.dataset.pick);renderPlan();$("dlg-dag").close()};
 $("dlg-dag").addEventListener("click",e=>{if(e.target===$("dlg-dag"))$("dlg-dag").close()});
 
-// Eén balk voor toevoegen en schrappen (22/12). "kiwi mag weg", "schrap 2 bananen" en "we hebben nog selder" schrappen, al de rest is toevoegen.
+// Eén venster voor toevoegen en schrappen (22/12); elke regel telt apart. "kiwi mag weg", "schrap 2 bananen" en "we hebben nog selder" schrappen, al de rest is toevoegen.
 const SCHRAP=/\b(schrap(pen)?|verwijder(en)?|weg|niet (meer )?nodig)\b|\bheb(ben)? (nog|al|genoeg)\b/i;
 function leesBalk(txt){const weg=SCHRAP.test(txt);
   if(weg)txt=txt.replace(/^\s*(schrap|verwijder|(we|wij|ik) heb(ben)? (nog |al )?(genoeg )?)\s*/i,"").replace(/\s+(mag|mogen|moet|moeten|kan|kunnen|is|zijn)?\s*(er )?(weg|niet (meer )?nodig)\s*[.!]?\s*$/i,"").replace(/ en /gi,",");
@@ -1086,7 +1080,8 @@ function leesBalk(txt){const weg=SCHRAP.test(txt);
 // Artikels op de lijst die bij een naam passen: exact (ook enkelvoud/meervoud), anders waarvan de naam de tekst bevat.
 const treffers=n=>{const L=opLijst(),x=L.filter(i=>same(i.naam,n));return x.length?x:n.length>1?L.filter(i=>String(i.naam).toLowerCase().includes(n.toLowerCase())):[]};
 let tips=[];
-function renderTips(){const{weg,stuks}=leesBalk($("prod").value);tips=[];
+const regels=()=>$("prod").value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+function renderTips(){const R=regels(),n=R.filter(x=>leesBalk(x).weg).length,{weg,stuks}=leesBalk(R.length===1?R[0]:"");tips=[];
   if(stuks.length===1){const{naam,hoeveelheid:q}=stuks[0],T=treffers(naam),exact=T.length&&same(T[0].naam,naam);
     for(const i of T.slice(0,3)){const nu=i.hoeveelheid||"geen aantal";
       if(weg){const r=q?subQ(i.hoeveelheid,q):{ok:true,q:null};tips.push({n:i.naam+(r.q?" verminderen":" schrappen"),sub:r.ok?r.q?"Nu: "+nu:"Je kunt dit ongedaan maken":"Kan "+q+" niet aftrekken van "+nu,q:r.q?"wordt "+r.q:"",doe:r.ok?()=>balkSchrap([[i,q]]):null})}
@@ -1094,9 +1089,9 @@ function renderTips(){const{weg,stuks}=leesBalk($("prod").value);tips=[];
     if(!weg&&!exact&&naam)tips.unshift({n:naam.charAt(0).toUpperCase()+naam.slice(1),sub:"Als nieuw artikel toevoegen",q:q||"",doe:()=>$("f-prod").requestSubmit()});
     if(weg&&!T.length&&naam)tips.push({n:naam,sub:"Staat niet op de lijst",q:"",doe:null})}
   $("tips").innerHTML=tips.map((t,k)=>'<button type="button" data-tip="'+k+'"'+(t.doe?"":" disabled")+"><span><b>"+esc(t.n)+"</b><small>"+esc(t.sub)+"</small></span><em>"+esc(t.q)+"</em></button>").join("");
-  $("prod-go").textContent=weg?"−":"＋";$("prod-go").setAttribute("aria-label",weg?"Schrappen":"Op de lijst zetten")}
+  $("prod-go").textContent=!n?"Op de lijst zetten":n===R.length?"Schrappen":"Toevoegen en schrappen"}
 const balkKlaar=(t,ok=true)=>{$("prod").value="";renderTips();msg("m-prod",t,ok);$("undo").hidden=!vorige.length};
-function toonItem(i){openItem=i.id;catF="";balkKlaar("");renderList();const e=$("list").querySelector('[data-open="'+CSS.escape(i.id)+'"]');if(e)e.scrollIntoView({block:"center"})}
+function toonItem(i){$("dlg-prod").close();openItem=i.id;catF="";balkKlaar("");renderList();const e=$("list").querySelector('[data-open="'+CSS.escape(i.id)+'"]');if(e)e.scrollIntoView({block:"center"})}
 async function balkErbij(L){vorige=[];const log=await addItems(L,"los");
   balkKlaar(log.length===1?log[0].naam+" staat op de lijst"+(log[0].hoeveelheid?" (+ "+log[0].hoeveelheid+")":"")+".":log.length+" artikels op de lijst gezet.")}
 // L = [[artikel, af te trekken hoeveelheid of ""]]
@@ -1107,26 +1102,29 @@ async function balkSchrap(L,extra=""){vorige=[];const weg=[],minder=[],niet=[];
   balkKlaar((weg.length?"Geschrapt: "+weg.join(", ")+". ":"")+(minder.length?"Verminderd: "+minder.join(", ")+". ":"")+(niet.length?"Kon niet aftrekken, niets gewijzigd: "+niet.join(", ")+". ":"")+(weg.length+minder.length?"":"Niets geschrapt. ")+extra,!!vorige.length)}
 const balkFout=err=>msg("m-prod",err&&err.code==="rate_limited"?"Even te veel verzoeken, probeer zo opnieuw.":"Opslaan lukte niet. Probeer opnieuw.",false);
 $("prod").oninput=()=>{msg("m-prod","");$("undo").hidden=true;renderTips()};
-$("prod").addEventListener("beforeinput",e=>{if(e.inputType==="insertLineBreak"){e.preventDefault();$("f-prod").requestSubmit()}});
+$("open-prod").onclick=()=>{vorige=[];balkKlaar("");$("dlg-prod").showModal();$("prod").focus()};
+$("dlg-prod").addEventListener("click",e=>{if(e.target===$("dlg-prod")||e.target.closest("[data-close]"))$("dlg-prod").close()});
 $("tips").onclick=async e=>{const b=e.target.closest("[data-tip]"),t=b&&tips[b.dataset.tip];if(!t||!t.doe)return;if(!db)return msg("m-prod","Nog niet verbonden.",false);try{await t.doe()}catch(err){balkFout(err)}};
 $("undo").onclick=async()=>{const L=vorige;vorige=[];$("undo").hidden=true;try{await zetTerug(L);msg("m-prod","Teruggezet.")}catch(err){balkFout(err)}};
 $("f-prod").onsubmit=async e=>{e.preventDefault();if(!db)return msg("m-prod","Nog niet verbonden.",false);
-  const txt=$("prod").value.trim(),b=$("prod-go");if(!txt||b.disabled)return;const{weg,stuks}=leesBalk(txt);b.disabled=true;msg("m-prod","Bezig…");
-  try{
-    // Staat alles duidelijk op de lijst, dan is Claude niet nodig.
-    const T=stuks.map(p=>treffers(p.naam)),raak=stuks.length&&T.every((t,k)=>t.length===1&&(weg||same(t[0].naam,stuks[k].naam)));
-    if(weg){
-      if(raak)await balkSchrap(T.map((t,k)=>[t[0],stuks[k].hoeveelheid]));
-      else if(!sample){await db.collection("inbox").doc(uid()).set({type:"schrap",tekst:txt,status:"nieuw",at:Date.now()});vorige=[];balkKlaar("Doorgegeven aan Claude, wordt bij de volgende verwerking geschrapt.");fire(true)}
-      else{const lijst=opLijst().map(i=>({id:i.id,naam:i.naam,hoeveelheid:i.hoeveelheid}));
-        const r=await sample.json("Je beheert een boodschappenlijst. Lijst (JSON): "+JSON.stringify(lijst)+"\nVerzoek van de gebruiker: "+JSON.stringify(txt)+"\nBepaal per bedoeld artikel of het helemaal weg moet of dat er maar een deel af moet. Antwoord alleen met {\"acties\":[{\"id\":\"...\",\"aftrek\":\"2 st\" of null,\"nieuwe_hoeveelheid\":\"...\" of null}],\"niet_gevonden\":[\"...\"]}. aftrek = de hoeveelheid die de gebruiker noemt om te schrappen (null als het hele artikel weg mag, bv. 'de mango mag weg'). nieuwe_hoeveelheid = wat overblijft na aftrekken, of null als er niets overblijft. Noemt de gebruiker een aantal, dan is dat bijna altijd een gedeeltelijke aftrek. Neem alleen artikels op die duidelijk bedoeld zijn.",{modelTier:"quick"});
-        const L=(r&&Array.isArray(r.acties)?r.acties:[]).map(a=>a&&[S.items.find(i=>i.id===a.id),a.aftrek==null?"":String(a.aftrek),a.nieuwe_hoeveelheid]).filter(a=>a&&a[0]),nf=r&&Array.isArray(r.niet_gevonden)?r.niet_gevonden:[];
-        await balkSchrap(L,nf.length?"Niet gevonden: "+nf.join(", ")+".":"")}
-    }else{let items=raak?stuks:null;
-      if(!items&&sample){try{const r=await sample.json("Zet deze boodschappen om naar JSON. Antwoord alleen met {\"items\":[{\"naam\":\"...\",\"hoeveelheid\":\"...\",\"categorie\":\"...\"}]}. Categorie is exact één van: "+CATS.join(", ")+". Hoeveelheid zoals '8 st', '1 kg' of leeg. Naam in het Nederlands met hoofdletter. Behoud merknamen. Tekst:\n"+txt,{modelTier:"quick"});items=r&&Array.isArray(r.items)&&r.items.filter(i=>i&&i.naam)}catch(err){}}
-      if(!items||!items.length)items=stuks.map(p=>({...p,naam:p.naam.charAt(0).toUpperCase()+p.naam.slice(1),categorie:"Overige"}));
-      await balkErbij(items)}
+  const R=regels(),b=$("prod-go");if(!R.length||b.disabled)return;const weg=R.filter(x=>leesBalk(x).weg),bij=R.filter(x=>!leesBalk(x).weg);b.disabled=true;msg("m-prod","Bezig…");
+  try{let t="";
+    if(bij.length){await balkBij(bij.join("\n"));t=$("m-prod").textContent;if(weg.length)$("prod").value=weg.join("\n")}// lukt het schrappen niet, dan blijft enkel dat staan
+    if(weg.length){await balkWeg(weg);if(t)$("m-prod").textContent=t+" "+$("m-prod").textContent}
   }catch(err){balkFout(err)}b.disabled=false};
+// Staat alles duidelijk op de lijst, dan is Claude niet nodig.
+async function balkBij(txt){const{stuks}=leesBalk(txt);
+  let items=stuks.length&&stuks.every(p=>{const t=treffers(p.naam);return t.length===1&&same(t[0].naam,p.naam)})?stuks:null;
+  if(!items&&sample){try{const r=await sample.json("Zet deze boodschappen om naar JSON. Antwoord alleen met {\"items\":[{\"naam\":\"...\",\"hoeveelheid\":\"...\",\"categorie\":\"...\"}]}. Categorie is exact één van: "+CATS.join(", ")+". Hoeveelheid zoals '8 st', '1 kg' of leeg. Naam in het Nederlands met hoofdletter. Behoud merknamen. Tekst:\n"+txt,{modelTier:"quick"});items=r&&Array.isArray(r.items)&&r.items.filter(i=>i&&i.naam)}catch(err){}}
+  if(!items||!items.length)items=stuks.map(p=>({...p,naam:p.naam.charAt(0).toUpperCase()+p.naam.slice(1),categorie:"Overige"}));
+  await balkErbij(items)}
+async function balkWeg(R){const stuks=R.flatMap(x=>leesBalk(x).stuks),T=stuks.map(p=>treffers(p.naam)),txt=R.join("\n");
+  if(stuks.length&&T.every(t=>t.length===1))return balkSchrap(T.map((t,k)=>[t[0],stuks[k].hoeveelheid]));
+  if(!sample){await db.collection("inbox").doc(uid()).set({type:"schrap",tekst:txt,status:"nieuw",at:Date.now()});vorige=[];balkKlaar("Doorgegeven aan Claude, wordt bij de volgende verwerking geschrapt.");fire();return}
+  const lijst=opLijst().map(i=>({id:i.id,naam:i.naam,hoeveelheid:i.hoeveelheid}));
+  const r=await sample.json("Je beheert een boodschappenlijst. Lijst (JSON): "+JSON.stringify(lijst)+"\nVerzoek van de gebruiker: "+JSON.stringify(txt)+"\nBepaal per bedoeld artikel of het helemaal weg moet of dat er maar een deel af moet. Antwoord alleen met {\"acties\":[{\"id\":\"...\",\"aftrek\":\"2 st\" of null,\"nieuwe_hoeveelheid\":\"...\" of null}],\"niet_gevonden\":[\"...\"]}. aftrek = de hoeveelheid die de gebruiker noemt om te schrappen (null als het hele artikel weg mag, bv. 'de mango mag weg'). nieuwe_hoeveelheid = wat overblijft na aftrekken, of null als er niets overblijft. Noemt de gebruiker een aantal, dan is dat bijna altijd een gedeeltelijke aftrek. Neem alleen artikels op die duidelijk bedoeld zijn.",{modelTier:"quick"});
+  const L=(r&&Array.isArray(r.acties)?r.acties:[]).map(a=>a&&[S.items.find(i=>i.id===a.id),a.aftrek==null?"":String(a.aftrek),a.nieuwe_hoeveelheid]).filter(a=>a&&a[0]),nf=r&&Array.isArray(r.niet_gevonden)?r.niet_gevonden:[];
+  await balkSchrap(L,nf.length?"Niet gevonden: "+nf.join(", ")+".":"")}
 
 // Hele winkellijst wissen: tweede tik bevestigt.
 $("wipe").onclick=async()=>{const b=$("wipe");if(!S.items.length)return;
@@ -1136,19 +1134,18 @@ $("wipe").onclick=async()=>{const b=$("wipe");if(!S.items.length)return;
 $("clear").onclick=async()=>{for(const i of S.items.filter(i=>i.gekocht))await db.collection("items").doc(i.id).delete()};
 
 // Start Claude meteen via de geplande taak; geeft {ok, reden} terug.
-async function fire(quiet,text){
+async function fire(){
   if(!mcp)mcp=await claude.use("mcp");
   if(!mcp)return{ok:false,reden:"de koppeling met Claude Code is niet beschikbaar in deze weergave (mcp)"};
   if(!S.cfg.triggerId)return{ok:false,reden:"geen taak-id gevonden"};
   try{await mcp.callTool("Claude Code Remote","fire_trigger",{trigger_id:S.cfg.triggerId});
     // Markeer wat nu klaarstaat als gestart, zodat andere open apps Claude niet nog eens starten.
     const nu=Date.now();for(const x of S.inbox)if(x.status==="nieuw")db.collection("inbox").doc(x.id).update({gestartOm:nu,pogingen:(x.pogingen||0)+1}).catch(()=>{});
-    if(!quiet)msg("m-fire","Claude is gestart, dit duurt enkele minuten.");return{ok:true}}
-  catch(err){const r=[err&&err.code,err&&err.message].filter(Boolean).join(": ").slice(0,200)||"onbekende fout";console.warn("fire_trigger",err);if(!quiet)msg("m-fire","Starten lukte niet ("+r+"). De opdracht blijft klaarstaan; Claude start zodra de app opnieuw geopend wordt op een toestel met Claude-koppeling.",false);return{ok:false,reden:r}}
+    return{ok:true}}
+  catch(err){const r=[err&&err.code,err&&err.message].filter(Boolean).join(": ").slice(0,200)||"onbekende fout";console.warn("fire_trigger",err);return{ok:false,reden:r}}
 }
-$("fire").onclick=()=>fire(false);
 // Start Claude meteen voor een recept en toon altijd of dat lukte (voorheen stil, zie wens Arsene 8/12).
-async function fireNow(){toast("Claude haalt de ingrediënten op…");const r=await fire(true);
+async function fireNow(){toast("Claude haalt de ingrediënten op…");const r=await fire();
   toast(r.ok?"Claude is gestart: de ingrediënten verschijnen binnen enkele minuten.":"Claude kon niet meteen starten ("+r.reden+"). Het recept blijft klaarstaan en wordt verwerkt zodra de app Claude kan starten.",!r.ok)}
 function toast(t,err){const el=$("toast");el.textContent=t;el.className="toast show"+(err?" err":"");clearTimeout(el._t);el._t=setTimeout(()=>el.className="toast",err?9000:5000)}
 // Nakijken vóór de kar, daarna de voortgang (22/12). De starttaak schrijft in het inbox-doc: status, gedaan (getal), bezigMet (tekst), meldingen (teksten), resultaat.
@@ -1184,15 +1181,15 @@ $("kar-b").onclick=async e=>{const b=e.target.closest("button");if(!b)return;con
     if(d.kq){const i=S.items.find(x=>x.id===d.id);if(i)await zetQ(i,i.hoeveelheid===d.kq?karVraag.get(i.id):d.kq)}
     if("kopnieuw" in d){karStart();renderKar();$("kar-b").scrollTop=0}
     if("kvast" in d){const j=karJob();j.status="fout";await db.collection("inbox").doc(j.id).update({status:"fout",resultaat:"Gestopt vanuit de app omdat Claude vastzat."});karStart();renderKar()}
-    if("kstart" in d){b.disabled=true;const f=await fire(true);if(f.ok){const j=karJob();if(j)await db.collection("inbox").doc(j.id).update({gestart:true,reden:""})}else msg("m-k","Starten lukte niet ("+f.reden+").",false);b.disabled=false}
+    if("kstart" in d){b.disabled=true;const f=await fire();if(f.ok){const j=karJob();if(j)await db.collection("inbox").doc(j.id).update({gestart:true,reden:""})}else msg("m-k","Starten lukte niet ("+f.reden+").",false);b.disabled=false}
     if("kgo" in d){if(karLoopt(karJob())){karNieuw=false;return renderKar()}
       b.disabled=true;msg("m-k","Claude starten…");const id=uid(),doc={type:"winkelkar",aantal:opLijst().length,status:"nieuw",at:Date.now()};
       await db.collection("inbox").doc(id).set(doc);if(!S.inbox.some(x=>x.id===id))S.inbox.push({id,...doc});karNieuw=false;renderKar();
-      const f=await fire(true);await db.collection("inbox").doc(id).update({gestart:f.ok,reden:f.ok?"":String(f.reden).slice(0,200)})}
+      const f=await fire();await db.collection("inbox").doc(id).update({gestart:f.ok,reden:f.ok?"":String(f.reden).slice(0,200)})}
   }catch(err){b.disabled=false;if($("m-k"))msg("m-k","Opslaan lukte niet. Probeer opnieuw.",false)}};
 $("kar-test").onclick=async()=>{msg("m-kar","Verbinding testen…");if(!mcp)mcp=await claude.use("mcp");
   if(!mcp)return msg("m-kar","Geen koppeling: deze weergave kan Claude niet rechtstreeks starten.",false);
-  try{const f=await fire(true,"Verbindingstest vanuit de app: niets te doen als de inbox leeg is.");msg("m-kar",f.ok?"Verbinding werkt: Claude werd echt gestart.":"Starten mislukt: "+f.reden,f.ok)}
+  try{const f=await fire();msg("m-kar",f.ok?"Verbinding werkt: Claude werd echt gestart.":"Starten mislukt: "+f.reden,f.ok)}
   catch(err){msg("m-kar","Test mislukt: "+((err&&(err.code||err.message))||"onbekende fout"),false)}};
 
 
@@ -1222,7 +1219,7 @@ async function bofFill(id,nr,cached){
     await db.collection("bofrost").doc(id).update(cached?{status:"klaar"}:{status:"fout",fout:"Niet gevonden op bofrost.be"})}
   catch(err){console.warn("bofrost opzoeken",err);
     if(cached)return db.collection("bofrost").doc(id).update({status:"klaar"});// eerder opgezochte gegevens volstaan
-    await db.collection("inbox").doc(uid()).set({type:"bofrost",bofrostId:id,nr,status:"nieuw",at:Date.now()});fire(true)}}
+    await db.collection("inbox").doc(uid()).set({type:"bofrost",bofrostId:id,nr,status:"nieuw",at:Date.now()});fire()}}
 async function bofAdd(nrIn,n){const nr=bofNr(nrIn);if(!nr)throw new Error("nr");n=Math.max(1,Math.min(99,parseInt(n)||1));
   const ex=S.bof.find(b=>b.nr===nr);
   if(ex){await db.collection("bofrost").doc(ex.id).update({aantal:(ex.aantal||1)+n,at:Date.now()});return {nr,n:(ex.aantal||1)+n,naam:ex.omschrijving}}
@@ -1271,12 +1268,12 @@ render();
   if(!db){clearTimeout(timer);$("status").textContent="Meld je aan bij Claude om de lijst te zien en aan te vullen.";return}
   const listen=(col,key)=>db.collection(col).onSnapshot(s=>{clearTimeout(timer);$("status").textContent="";S[key]=s.docs.map(d=>({id:d.id,...d.data()}));render();if(key==="inbox")oppikken()},()=>{clearTimeout(timer);$("status").textContent="Kan de gegevens niet laden."});
   listen("items","items");listen("menu","menu");listen("inbox","inbox");listen("recepten","recepten");listen("categorieen","cats");listen("bofrost","bof");listen("bofrostArt","bofArt");
-  db.doc("config/app").onSnapshot(s=>{S.cfg=s.exists?s.data():{};$("fire").hidden=!(mcp&&S.cfg.triggerId);oppikken()},()=>{});
+  db.doc("config/app").onSnapshot(s=>{S.cfg=s.exists?s.data():{};oppikken()},()=>{});
   // Instellingen (mappen, verbinding) alleen voor eigenaar/bewerkers; de db-regels dwingen dit ook af.
   claude.use("user").then(async u=>{document.body.classList.toggle("is-beheer",!!(u&&await u.canEdit()))});
   claude.use("sample").then(s=>{sample=s});
   claude.use("assets").then(a=>{assets=a;$("v-foto-box").hidden=!a});
-  claude.use("mcp").then(m=>{mcp=m;$("fire").hidden=!(mcp&&S.cfg.triggerId);oppikken()});
+  claude.use("mcp").then(m=>{mcp=m;oppikken()});
 })();
 // Geen uurlijkse taak meer (wens Arsene 14/12). Wie geen betaald Claude-account heeft (partner) kan Claude niet starten: elke open app die dat wel kan,
 // start Claude zodra zo'n opdracht 20 s onopgepikt in de inbox staat, en bij openen voor opdrachten die blijven liggen. Mislukte runs: opnieuw na 15 min.
@@ -1284,7 +1281,7 @@ render();
 let pikT=null;
 function oppikken(){if(!db||!mcp||!S.cfg.triggerId)return;clearTimeout(pikT);const nu=Date.now();
   const open=S.inbox.filter(x=>x.status==="nieuw"&&(x.pogingen||0)<3),klaar=open.filter(x=>x.gestartOm?nu-x.gestartOm>900000:nu-(x.at||0)>20000);
-  if(klaar.length){for(const x of klaar)x.gestartOm=nu;fire(true).then(r=>r.ok&&toast("Claude verwerkt "+klaar.length+" opdracht(en) die klaarstonden."))}
+  if(klaar.length){for(const x of klaar)x.gestartOm=nu;fire().then(r=>r.ok&&toast("Claude verwerkt "+klaar.length+" opdracht(en) die klaarstonden."))}
   else if(open.some(x=>!x.gestartOm))pikT=setTimeout(oppikken,21000)}
 // Altijd-open app (Raspberry Pi, 15/12): elke minuut nakijken, zodat een mislukte run na 15 min opnieuw start. Max 3 pogingen per opdracht, zodat een vastgelopen opdracht geen tokens blijft kosten.
 setInterval(oppikken,60000);
