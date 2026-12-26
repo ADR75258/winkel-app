@@ -462,6 +462,22 @@ button.ghost{background:var(--chip)!important;color:var(--ink)!important;border:
 .rtitle .ib{width:34px;min-height:34px;background:transparent;color:var(--mut)}
 .planv span{flex:1}
 @media(max-width:600px){.krap .slot .meal{padding:6px;font-size:13px}.krap .slot .meal small{font-size:12px}.krap .leeg:not(.zacht){padding:4px 8px;font-size:14px}}
+/* Animaties (26/12): pop-ups komen van de rand waar ze vastzitten en gaan langs daar weer weg; sluiten gaat sneller dan openen. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+dialog,dialog::backdrop{opacity:0;transition:opacity var(--d) var(--e),transform var(--d) var(--e),overlay var(--d) allow-discrete,display var(--d) allow-discrete}
+dialog{--d:180ms;--e:var(--ease-out);transform:scale(.96)}
+dialog[open]{--d:250ms;transform:none}
+dialog[open],dialog[open]::backdrop{opacity:1}
+dialog:not([open]),dialog:not([open])::backdrop{pointer-events:none}
+@starting-style{dialog[open]{opacity:0;transform:scale(.96)}dialog[open]::backdrop{opacity:0}}
+#dlg-kar{flex-direction:column}
+@media(max-width:600px) and (prefers-reduced-motion:no-preference){
+ #dlg-prod,#dlg-plan,#dlg-kar{--d:220ms;--e:var(--ease-drawer);opacity:1}
+ #dlg-prod{transform:translateY(-100%)}#dlg-plan{transform:translateY(100%)}#dlg-kar{transform:translateX(100%)}
+ #dlg-prod[open],#dlg-plan[open],#dlg-kar[open]{--d:340ms;transform:none}
+ @starting-style{#dlg-prod[open]{opacity:1;transform:translateY(-100%)}#dlg-plan[open]{opacity:1;transform:translateY(100%)}#dlg-kar[open]{opacity:1;transform:translateX(100%)}}
+}
+@media(prefers-reduced-motion:reduce){dialog,dialog::backdrop{transform:none!important;transition-duration:150ms!important}}
 </style>
 </head>
 <body>
@@ -662,6 +678,18 @@ const geschrapt=new Map();
 const opLijst=()=>S.items.filter(i=>!i.gekocht&&!geschrapt.has(i.id));
 // Geen hoeveelheid, of een optelling met losse stuks erin ("1 + 100 g"): dan weet Claude niet wat te kopen.
 const onduidelijk=q=>!qp(q)||String(q).includes(" + ")&&String(q).split(" + ").some(p=>{const x=qp(p);return !x||CNT.includes(x.u)});
+// Geschrapte en teruggezette rijen lopen vloeiend over van hun oude hoogte; overleeft een hertekening halverwege.
+const RIJ_MS=220,EASE_OUT="cubic-bezier(.23,1,.32,1)",rustig=matchMedia("(prefers-reduced-motion:reduce)"),beweging=new Map();let lijstHtml="";
+const rijEl=id=>$("list").querySelector('[data-r="'+CSS.escape(id)+'"]');
+const onthoud=id=>{const e=rijEl(id);beweging.set(id,{van:e?e.offsetHeight:0,t0:performance.now()})};
+function beweeg(){for(const[id,b]of beweging){const e=rijEl(id),t=performance.now()-b.t0;if(!e||t>=RIJ_MS){beweging.delete(id);continue}
+  const o={duration:RIJ_MS,easing:EASE_OUT},L=[e.animate({opacity:[0,1]},o)];
+  if(!rustig.matches)L.push(e.animate({height:[b.van+"px",e.offsetHeight+"px"],minHeight:["0px","0px"],overflow:["hidden","hidden"]},o));
+  for(const a of L)a.currentTime=t}}
+// Klapt de rij dicht, of het hele vak als het de laatste rij was; daarna pas hertekenen.
+function verdwijn(i){const klaar=()=>{if(geschrapt.get(i.id)===i){geschrapt.delete(i.id);renderList()}},r=rijEl(i.id);if(!r)return klaar();
+  const e=r.parentNode.querySelectorAll(".li").length>1?r:r.parentNode,nul=rustig.matches?{}:{height:[e.offsetHeight+"px","0px"],minHeight:["0px","0px"],marginBottom:[getComputedStyle(e).marginBottom,"0px"],overflow:["hidden","hidden"]};
+  e.animate({opacity:[1,0],...nul},{duration:RIJ_MS,easing:EASE_OUT,fill:"forwards"});setTimeout(klaar,RIJ_MS)}
 function renderList(){
   const it=S.items.filter(i=>!geschrapt.has(i.id)),open=opLijst().length;
   $("count").textContent=open;$("nb-lijst").textContent=open||"";
@@ -670,16 +698,18 @@ function renderList(){
   const cs=CATS.filter(c=>by[c]);if(!by[catF])catF="";
   $("cat-f").hidden=cs.length<2;
   $("cat-f").innerHTML=[["","Alles",open],...cs.map(c=>[c,c,by[c].filter(i=>!geschrapt.has(i.id)).length])].map(([k,n,t])=>chip('data-cat="'+esc(k)+'"',k===catF,esc(n)+" "+t)).join("");
-  if(!cs.length&&!done.length){$("list").innerHTML='<p class="empty-state">De lijst is leeg. Voeg onderaan iets toe.</p>';return}
+  if(!cs.length&&!done.length){lijstHtml="";$("list").innerHTML='<p class="empty-state">De lijst is leeg. Voeg onderaan iets toe.</p>';return}
   const groups=cs.filter(c=>!catF||c===catF).map(c=>[c,by[c],CATHUE[c]??-1]);if(done.length&&!catF)groups.push(["Gekocht ✓",done,-1]);
   const fk=document.activeElement&&document.activeElement.dataset.fk;
-  $("list").innerHTML=groups.map(([c,g,h])=>'<div class="catg'+(c==="Gekocht ✓"?" gdone":"")+'" style="--hue:'+h+'"><h3 class="cat">'+esc(c)+"<small>"+g.filter(i=>!geschrapt.has(i.id)).length+"</small></h3>"+g.sort((a,b)=>String(a.naam).localeCompare(b.naam)).map(rij).join("")+"</div>").join("");
+  const h=groups.map(([c,g,h])=>'<div class="catg'+(c==="Gekocht ✓"?" gdone":"")+'" style="--hue:'+h+'"><h3 class="cat">'+esc(c)+"<small>"+g.filter(i=>!geschrapt.has(i.id)).length+"</small></h3>"+g.sort((a,b)=>String(a.naam).localeCompare(b.naam)).map(rij).join("")+"</div>").join("");
+  if(h===lijstHtml)return;// de db meldt elke wijziging nog eens; niet hertekenen, anders breekt de animatie af
+  $("list").innerHTML=lijstHtml=h;beweeg();
   if(fk){const e=$("list").querySelector('[data-fk="'+CSS.escape(fk)+'"]');if(e)e.focus({preventScroll:true})}
 }
 function rij(i){const id=esc(i.id),n=esc(i.naam),los=!i.bron||i.bron==="los";
-  if(geschrapt.has(i.id))return '<div class="li weg"><span class="ln">'+n+' geschrapt</span><button type="button" class="ghost" data-terug="'+id+'" data-fk="t'+id+'">Ongedaan maken</button></div>';
+  if(geschrapt.has(i.id))return '<div class="li weg" data-r="'+id+'"><span class="ln">'+n+' geschrapt</span><button type="button" class="ghost" data-terug="'+id+'" data-fk="t'+id+'">Ongedaan maken</button></div>';
   const o=openItem===i.id;
-  return '<div class="li'+(i.gekocht?" done":"")+(o?" open":"")+'"><label class="ck"><input type="checkbox" data-buy="'+id+'" data-fk="b'+id+'"'+(i.gekocht?" checked":"")+' aria-label="Gekocht: '+n+'"></label><button type="button" class="lb" data-open="'+id+'" data-fk="o'+id+'" aria-expanded="'+o+'"><span class="ln">'+n+'</span><span class="lt">'+(o||los?"":'<span class="tag"'+tagKleur(i.bron)+">"+esc(i.bron)+"</span>")+'</span><span class="lq'+(i.hoeveelheid?"":" geen")+'">'+esc(i.hoeveelheid||"aantal?")+"</span></button>"+
+  return '<div class="li'+(i.gekocht?" done":"")+(o?" open":"")+'" data-r="'+id+'"><label class="ck"><input type="checkbox" data-buy="'+id+'" data-fk="b'+id+'"'+(i.gekocht?" checked":"")+' aria-label="Gekocht: '+n+'"></label><button type="button" class="lb" data-open="'+id+'" data-fk="o'+id+'" aria-expanded="'+o+'"><span class="ln">'+n+'</span><span class="lt">'+(o||los?"":'<span class="tag"'+tagKleur(i.bron)+">"+esc(i.bron)+"</span>")+'</span><span class="lq'+(i.hoeveelheid?"":" geen")+'">'+esc(i.hoeveelheid||"aantal?")+"</span></button>"+
     (o?'<div class="lo"><span class="lv">'+(los?"Los toegevoegd":"Voor "+esc(i.bron))+'</span><button type="button" class="st" data-step="-1" data-id="'+id+'" data-fk="m'+id+'" aria-label="Minder '+n+'"'+(stepQ(i.hoeveelheid,-1)===null?" disabled":"")+'>−</button><button type="button" class="st" data-step="1" data-id="'+id+'" data-fk="p'+id+'" aria-label="Meer '+n+'">+</button><button type="button" class="st" data-del="'+id+'" aria-label="Schrap '+n+'">'+PRUL+"</button></div>":"")+"</div>"}
 $("cat-f").onclick=e=>{const b=e.target.closest("[data-cat]");if(b){catF=b.dataset.cat;renderList()}};
 $("more").onclick=()=>{const m=$("more-m");m.hidden=!m.hidden;$("more").setAttribute("aria-expanded",!m.hidden)};
@@ -974,9 +1004,9 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("change",async e=>{const id=e.target.dataset.buy;if(id&&db)await db.collection("items").doc(id).update({gekocht:e.target.checked})});
 async function zetQ(i,q){i.hoeveelheid=q;renderList();renderKar();await db.collection("items").doc(i.id).update({hoeveelheid:q,at:Date.now()})}
-async function schrapItem(i){geschrapt.set(i.id,i);setTimeout(()=>{if(geschrapt.get(i.id)===i){geschrapt.delete(i.id);renderList()}},15000);renderList();
+async function schrapItem(i){onthoud(i.id);geschrapt.set(i.id,i);setTimeout(()=>{if(geschrapt.get(i.id)===i)verdwijn(i)},15000);renderList();
   try{await db.collection("items").doc(i.id).delete();S.items=S.items.filter(x=>x.id!==i.id)}catch(err){geschrapt.delete(i.id);renderList();throw err}}
-async function zetTerug(L){for(const i of L){const{id,...d}=i;geschrapt.delete(id);S.items=[...S.items.filter(x=>x.id!==id),i];renderList();await db.collection("items").doc(id).set(d)}}
+async function zetTerug(L){for(const i of L){const{id,...d}=i;onthoud(id);geschrapt.delete(id);S.items=[...S.items.filter(x=>x.id!==id),i];renderList();await db.collection("items").doc(id).set(d)}}
 
 // Maaltijd verwijderen en haar ingrediënten van de winkellijst halen (gekochte artikels blijven staan).
 async function removeMeals(ids){const weg=[],minder=new Map(),bleef=new Set();let naam="";
